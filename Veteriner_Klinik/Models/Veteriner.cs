@@ -22,6 +22,9 @@ namespace Veteriner_Klinik.Models
         [Display(Name = "Ad Soyad")]
         public string AdSoyad => $"{Ad} {Soyad}";
 
+        [Display(Name = "Aktif")]
+        public bool Aktif { get; set; } = true;
+
         [StringLength(250)]
         [Display(Name = "Uzmanlık Alanları")]
         public string? Uzmanlik { get; set; }   

@@ -18,6 +18,10 @@ namespace Veteriner_Klinik.Models
         [Display(Name = "Ücret")]
         public decimal Ucret {  get; set; }
 
+        //hizmetler kalıcı olarak silinmeyecek. aktiflik sutununda true ve false olarak ilme görecek bu sayede ciro hesaplaması doğru olacak.
+        [Display(Name = "Aktif")]
+        public bool Aktif { get; set; } = true;
+
         public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();//veteriner ve hizmet kısmındaki çoka çok ilişki için 
         //ef core de oluşturması açısından bu list i oluşturdum
     }

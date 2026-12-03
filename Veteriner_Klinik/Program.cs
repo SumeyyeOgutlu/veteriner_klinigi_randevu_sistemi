@@ -1,7 +1,36 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Veteriner_Klinik.Data;
+using Veteriner_Klinik.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+//veri tabanı bağlantısı için gerekli kısım User Secret'e yazılmıştır. user secret'teki kodu okuyup bağlantıyı yapar.
+builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+// Identity
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
+{
+    //parolo kuralları
+    o.Password.RequiredLength = 3;
+    o.Password.RequireDigit = false;
+    o.Password.RequireUppercase = false;
+    o.Password.RequireLowercase = false;
+    o.Password.RequireNonAlphanumeric = false;
+    o.Password.RequiredUniqueChars = 1;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+// Giriş ve yetkisiz erişim sayfaları (2. günde AccountController'da yazacağız)
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Account/Login";
+    o.AccessDeniedPath = "/Account/AccessDenied";
+});
 
 var app = builder.Build();
 
@@ -16,7 +45,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication();//önce Authentication (kimlik doğrulama) olmalı.
+app.UseAuthorization();//kimlik doğrulandıktan sonra yetki verilmli.
 
 app.MapStaticAssets();
 
@@ -25,5 +55,10 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+//roller, admin ve klinik kaydı
+using (var scope = app.Services.CreateScope())
+{
+    await SeedData.InitializeAsync(scope.ServiceProvider);
+}
 
 app.Run();
