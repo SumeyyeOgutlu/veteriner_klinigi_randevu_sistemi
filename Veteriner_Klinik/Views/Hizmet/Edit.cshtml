@@ -1,0 +1,48 @@
+﻿@model Veteriner_Klinik.Models.Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Düzenle";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">Hizmeti Düzenle</h3>
+
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetAdi" class="form-label"></label>
+                        <input asp-for="HizmetAdi" class="form-control" />
+                        <span asp-validation-for="HizmetAdi" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Sure" class="form-label"></label>
+                        <input asp-for="Sure" type="number" class="form-control" />
+                        <span asp-validation-for="Sure" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ucret" class="form-label"></label>
+                        <input asp-for="Ucret" class="form-control" />
+                        <span asp-validation-for="Ucret" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="Aktif" class="form-check-input" />
+                        <label asp-for="Aktif" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -9,7 +9,7 @@ namespace Veteriner_Klinik.Models
         [Display(Name = "Klinik Adı")]
         public string Ad { get; set; } = "";
 
-        [StringLength(250, MinimumLength =15)]
+        [StringLength(250, MinimumLength =5)]
         [Display(Name = "Adres")]
         public string? Adres { get; set; }
 
