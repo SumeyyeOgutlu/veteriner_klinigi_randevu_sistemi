@@ -1,0 +1,57 @@
+﻿@model IEnumerable<Veteriner_Klinik.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Hayvanlarım</h3>
+    <a asp-action="Create" class="btn btn-primary">Yeni Hayvan</a>
+</div>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>@Html.DisplayNameFor(m => m.First().Ad)</th>
+                <th>@Html.DisplayNameFor(m => m.First().Tur)</th>
+                <th>@Html.DisplayNameFor(m => m.First().Irk)</th>
+                <th>@Html.DisplayNameFor(m => m.First().DogumTarihi)</th>
+                <th>@Html.DisplayNameFor(m => m.First().Kilo)</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Ad</td>
+                    <td>@item.Tur</td>
+                    <td>@item.Irk</td>
+                    <td>@item.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@item.Kilo.ToString("0.##") kg</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('@item.Ad ve aşı kayıtları silinecek. Devam edilsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz evcil hayvan eklemediniz.</p>
+}

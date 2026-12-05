@@ -43,13 +43,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();//uye foto ekleyince sayfada foto düzgün çıkmaz. 
 app.UseRouting();
 
 app.UseAuthentication();//önce Authentication (kimlik doğrulama) olmalı.
 app.UseAuthorization();//kimlik doğrulandıktan sonra yetki verilmli.
 
-app.MapStaticAssets();
-
+app.MapStaticAssets();//derleme sırasında varolan dosyaları sunar. uye uygulama çalışırken foto eklediğinde gözükmez. bunu engellemek için
+                      //UseStaticFiles ekeldim.
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

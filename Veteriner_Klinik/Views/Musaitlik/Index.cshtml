@@ -1,0 +1,108 @@
+﻿@model Veteriner_Klinik.ViewModels.MusaitlikSayfaVM
+@using Veteriner_Klinik.ViewModels
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">@Model.Veteriner.AdSoyad - Müsaitlik Saatleri</h3>
+    <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-secondary">Hekim Listesine Dön</a>
+</div>
+
+@if (!Model.Veteriner.Aktif)
+{
+    <div class="alert alert-warning">Bu hekim pasif durumda. Pasif hekimler yeni randevu alamaz.</div>
+}
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+
+@if (Model.Klinik != null)
+{
+    <div class="alert alert-info">
+        Klinik çalışma saatleri: <strong>@Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")</strong>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Çalışma saati Ekle</h5>
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <input type="hidden" asp-for="Form.VeterinerId" />
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Gun" class="form-label"></label>
+                        <select asp-for="Form.Gun" class="form-select">
+                            @foreach (var g in GunYardimci.Sirali)
+                            {
+                                <option value="@((int)g)">@GunYardimci.Ad(g)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Form.Gun" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="Form.BaslangicSaati" class="form-label"></label>
+                            <input asp-for="Form.BaslangicSaati" type="time" class="form-control" />
+                            <span asp-validation-for="Form.BaslangicSaati" class="text-danger"></span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="Form.BitisSaati" class="form-label"></label>
+                            <input asp-for="Form.BitisSaati" type="time" class="form-control" />
+                            <span asp-validation-for="Form.BitisSaati" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Gün</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Liste)
+                    {
+                        <tr>
+                            <td>@GunYardimci.Ad(m.Gun)</td>
+                            <td>@m.BaslangicSaati.ToString("HH:mm")</td>
+                            <td>@m.BitisSaati.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu müsaitlik silinecek. Devam edilsin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Liste.Any())
+        {
+            <p class="text-muted">Bu hekim için henüz çalışma saati tanımlanmamış.</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

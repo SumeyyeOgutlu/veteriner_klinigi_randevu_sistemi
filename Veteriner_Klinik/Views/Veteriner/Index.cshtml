@@ -43,6 +43,7 @@
                         }
                     </td>
                     <td class="text-end">
+                        <a asp-controller="Musaitlik" asp-action="Index" asp-route-veterinerId="@item.Id" class="btn btn-sm btn-outline-secondary">Çalışma Saatleri</a>
                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
 
                         @if (item.Aktif)

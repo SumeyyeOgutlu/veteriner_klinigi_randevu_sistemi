@@ -33,6 +33,45 @@ namespace Veteriner_Klinik.Controllers
             ViewData["ReturnUrl"] = returnUrl;//kullanıcı giriş yapmadan yetki gerektiren sayfaya girmeye çalışırsa onu login sayfasına
             return View();                  //yönledirmeli. geldiği adresi de returnUrl de tutmalı ki giriş yaptıktan sonra tıkladığı sayfauya gitsin.
         }
+        [HttpGet]
+        public IActionResult Register() => View();
+
+        [HttpPost]//üye için post kısmı
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(KayitVM model)
+        {
+            // Aynı e-posta ile kayıt var mı? (Türkçe hata mesajı için ayrıca kontrol ediyoruz)
+            if (await _userManager.FindByEmailAsync(model.Email.Trim()) != null)
+                ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresiyle kayıtlı bir kullanıcı zaten var.");
+
+            if (!ModelState.IsValid) return View(model);
+
+            var user = new ApplicationUser
+            {
+                UserName = model.Email.Trim(),
+                Email = model.Email.Trim(),
+                EmailConfirmed = true,
+                Ad = model.Ad.Trim(),
+                Soyad = model.Soyad.Trim()
+            };
+
+            var sonuc = await _userManager.CreateAsync(user, model.Password);
+            if (!sonuc.Succeeded)
+            {
+                foreach (var hata in sonuc.Errors)
+                    ModelState.AddModelError("", hata.Description);
+                return View(model);
+            }
+
+            // Rol sunucuda sabit: kayıt olan herkes sadece "Uye" olur
+            await _userManager.AddToRoleAsync(user, "Uye");
+
+            // Kayıttan sonra otomatik giriş yap
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
+            TempData["Basarili"] = "Kaydınız oluşturuldu, hoş geldiniz.";
+            return RedirectToAction("Index", "Home");
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]//formun gerçekten benim sitemden geldiğini doğrular. sahte istekleri engeller.
