@@ -29,3 +29,8 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/*hayvanlarım kısmındaki fotoların aynı boyutta olamsı için bunu ekledim.*/
+.hayvan-foto {
+    height: 220px;
+    object-fit: cover;
+}

@@ -1,0 +1,131 @@
+﻿@*@model IEnumerable<Veteriner_Klinik.Models.AsiKaydi>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);   // "Gecikti" ve "Yaklaşıyor" rozetleri için
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Aşı Kayıtları</h3>
+    <a asp-action="Create" class="btn btn-primary">Yeni Aşı Kaydı</a>
+</div>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@* Hayvana göre filtre: seçim değişince sayfa yeniden yüklenir 
+<form method="get" asp-action="Index" class="mb-4">
+    <select name="hayvanId" asp-items="(SelectList)ViewBag.Hayvanlar" class="form-select" style="max-width: 280px;"
+            onchange="this.form.submit()">
+        <option value="">Tüm hayvanlarım</option>
+    </select>
+</form>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm asi-karti">
+                <div class="card-header">@item.EvcilHayvan?.Ad</div>
+
+                <div class="card-body">
+                    <h5 class="card-title">@item.AsiAdi</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li><strong>Yapıldığı tarih:</strong> @item.YapilmaTarihi.ToString("dd.MM.yyyy")</li>
+                        @if (item.SonrakiDozTarihi.HasValue)
+                        {
+                            var doz = item.SonrakiDozTarihi.Value;
+                            <li>
+                                <strong>Sonraki doz:</strong> @doz.ToString("dd.MM.yyyy")
+                                @if (doz < bugun)
+                                {
+                                    <span class="badge bg-danger">Gecikti</span>
+                                }
+                                else if (doz <= bugun.AddDays(30))
+                                {
+                                    <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="card-footer bg-transparent d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Bu aşı kaydı silinecek. Devam edilsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz aşı kaydı eklenmemiş.</p>
+} *@
+
+
+
+@model IEnumerable<Veteriner_Klinik.Models.AsiKaydi>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);   // "Gecikti" ve "Yaklaşıyor" rozetleri için
+}
+
+<h3 class="mb-3">Aşı Kayıtları</h3>
+
+@* Hayvana göre filtre: seçim değişince sayfa yeniden yüklenir *@
+<form method="get" asp-action="Index" class="mb-4">
+    <select name="hayvanId" asp-items="(SelectList)ViewBag.Hayvanlar" class="form-select" style="max-width: 280px;"
+            onchange="this.form.submit()">
+        <option value="">Tüm hayvanlarım</option>
+    </select>
+</form>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm asi-karti">
+                <div class="card-header">@item.EvcilHayvan?.Ad</div>
+
+                <div class="card-body">
+                    <h5 class="card-title">@item.AsiAdi</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li><strong>Yapıldığı tarih:</strong> @item.YapilmaTarihi.ToString("dd.MM.yyyy")</li>
+                        @if (item.SonrakiDozTarihi.HasValue)
+                        {
+                            var doz = item.SonrakiDozTarihi.Value;
+                            <li>
+                                <strong>Sonraki doz:</strong> @doz.ToString("dd.MM.yyyy")
+                                @if (doz < bugun)
+                                {
+                                    <span class="badge bg-danger">Gecikti</span>
+                                }
+                                else if (doz <= bugun.AddDays(30))
+                                {
+                                    <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz aşı kaydı yok. Aşı kayıtları, muayene sırasında veteriner hekim tarafından eklenir.</p>
+}

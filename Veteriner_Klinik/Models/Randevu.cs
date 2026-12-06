@@ -36,5 +36,15 @@ namespace Veteriner_Klinik.Models
         [StringLength(1000)]
         [Display(Name = "Muayene Notu")]
         public string? MuayeneNotu { get; set; }
+
+        //ödeme bilgileri. randevu tamamlandıktan sonra üye ödeme yapar.
+        [Display(Name = "Ödendi mi?")]
+        public bool Odendi { get; set; } = false;
+
+        [Display(Name = "Ödeme Tarihi")]
+        public DateTime? OdemeTarihi { get; set; }
+
+        [Display(Name = "Ödeme Yöntemi")]
+        public OdemeTuru? OdemeYontemi { get; set; }
     }
 }

@@ -12,6 +12,7 @@ namespace Veteriner_Klinik.Models
         [Display(Name = "Aşı Adı")]
         public string AsiAdi { get; set; } = "";
 
+        [Required(ErrorMessage = "Aşı tarihi alanı zorunludur. Boş bırakilamaz.")]
         [Display(Name = "Aşının Yapıldığı Tarih")]
         public DateOnly YapilmaTarihi { get; set; }
 

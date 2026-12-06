@@ -1,4 +1,4 @@
-﻿@model Veteriner_Klinik.Models.EvcilHayvan
+﻿@*@model Veteriner_Klinik.Models.EvcilHayvan
 @{
     ViewData["Title"] = "Yeni Hayvan";
 }
@@ -59,4 +59,125 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+}*@
+
+@model Veteriner_Klinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = "Yeni Hayvan";
+}
+
+<div class="card shadow-sm mx-auto" style="max-width: 520px;">
+
+    @* Kartın üst görseli: fotoğraf seçilmediyse gri kutu, seçilince resim önizlemesi görünür *@
+    <div id="fotoYer" class="card-img-top bg-light d-flex align-items-center justify-content-center text-muted" style="height: 220px;">
+        Fotoğraf seçilmedi
+    </div>
+    <img id="fotoOnizleme" class="card-img-top d-none" alt="Seçilen fotoğraf önizlemesi" style="height: 220px; object-fit: cover;" />
+
+    <div class="card-body">
+        @* Başlık, Ad kutusuna yazdıkça güncellenir (aşağıdaki script) *@
+        <h4 id="kartBaslik" class="card-title mb-3">Yeni Hayvan</h4>
+
+        @* enctype: dosya yükleyebilmek için zorunlu *@
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tur" class="form-label"></label>
+                <input asp-for="Tur" class="form-control" />
+                <span asp-validation-for="Tur" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Irk" class="form-label"></label>
+                <input asp-for="Irk" class="form-control" />
+                <span asp-validation-for="Irk" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DogumTarihi" class="form-label"></label>
+                    <input asp-for="DogumTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Kilo" class="form-label"></label>
+                    <input asp-for="Kilo" type="number"  class="form-control" />
+                    <span asp-validation-for="Kilo" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="fotoInput" class="form-label">Fotoğraf (isteğe bağlı)</label>
+                <input id="fotoInput" type="file" name="fotoDosyasi" accept="image/*" class="form-control" />
+                <span id="fotoHata" class="text-danger"></span>
+                @Html.ValidationMessage("fotoDosyasi", new { @class = "text-danger" })
+                <div class="form-text">Resim dosyası (JPG, PNG, GIF, WEBP), en fazla 2 MB.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const dosyaKutusu = document.getElementById('fotoInput');
+        const onizleme = document.getElementById('fotoOnizleme');
+        const yer = document.getElementById('fotoYer');
+        const hata = document.getElementById('fotoHata');
+        const adKutusu = document.getElementById('Ad');
+        const baslik = document.getElementById('kartBaslik');
+        let gecici = null;   // seçilen dosya için oluşturulan geçici tarayıcı adresi
+
+        // Seçim yoksa ya da geçersizse gri kutuyu göster
+        function varsayilanGoster() {
+            if (gecici) { URL.revokeObjectURL(gecici); gecici = null; }
+            onizleme.removeAttribute('src');
+            onizleme.classList.add('d-none');
+            yer.classList.remove('d-none');
+        }
+
+        dosyaKutusu.addEventListener('change', function () {
+            hata.textContent = '';
+            const dosya = dosyaKutusu.files[0];
+
+            if (!dosya) { varsayilanGoster(); return; }
+
+            // Tarayıcı tarafı ön kontrol (asıl kontrol sunucuda da yapılıyor)
+            if (!dosya.type.startsWith('image/')) {
+                hata.textContent = 'Seçilen dosya bir resim değil.';
+                dosyaKutusu.value = '';
+                varsayilanGoster();
+                return;
+            }
+            if (dosya.size > 2 * 1024 * 1024) {
+                hata.textContent = 'Fotoğraf en fazla 2 MB olabilir.';
+                dosyaKutusu.value = '';
+                varsayilanGoster();
+                return;
+            }
+
+            // Seçilen resmi kartın üstünde göster
+            if (gecici) URL.revokeObjectURL(gecici);
+            gecici = URL.createObjectURL(dosya);
+            onizleme.src = gecici;
+            onizleme.classList.remove('d-none');
+            yer.classList.add('d-none');
+        });
+
+        // Kart başlığı Ad kutusuyla birlikte güncellenir
+        adKutusu.addEventListener('input', function () {
+            baslik.textContent = adKutusu.value.trim() || 'Yeni Hayvan';
+        });
+    </script>
 }

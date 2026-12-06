@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Veteriner_Klinik.Models.EvcilHayvan>
+﻿@*@model IEnumerable<Veteriner_Klinik.Models.EvcilHayvan>
 @{
     ViewData["Title"] = "Hayvanlarım";
 }
@@ -21,6 +21,7 @@
     <table class="table table-hover align-middle">
         <thead class="table-light">
             <tr>
+                <th>Foto</th>
                 <th>@Html.DisplayNameFor(m => m.First().Ad)</th>
                 <th>@Html.DisplayNameFor(m => m.First().Tur)</th>
                 <th>@Html.DisplayNameFor(m => m.First().Irk)</th>
@@ -32,6 +33,16 @@
         <tbody>
             @foreach (var item in Model)
             {
+                <td>
+                    @if (!string.IsNullOrEmpty(item.FotoYolu))
+                    {
+                        <img src="@item.FotoYolu" alt="@item.Ad" class="rounded" style="width:56px; height:56px; object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="rounded bg-light border d-flex align-items-center justify-content-center text-muted" style="width:56px; height:56px; font-size:.7rem;">Foto yok</div>
+                    }
+                </td>
                 <tr>
                     <td>@item.Ad</td>
                     <td>@item.Tur</td>
@@ -49,6 +60,70 @@
             }
         </tbody>
     </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz evcil hayvan eklemediniz.</p>
+}*@
+
+@model IEnumerable<Veteriner_Klinik.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Hayvanlarım</h3>
+    <a asp-action="Create" class="btn btn-primary">Yeni Hayvan</a>
+</div>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@* Kart ızgarası: küçük ekranda 1, orta ekranda 2, büyük ekranda 3 kart yan yana *@
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm hayvan-karti">
+
+                @* Fotoğraf varsa kartın üstünde, yoksa gri kutu *@
+                @if (!string.IsNullOrEmpty(item.FotoYolu))
+                {
+                    <img src="@item.FotoYolu" class="card-img-top hayvan-foto" alt="@item.Ad" />
+                }
+                else
+                {
+                    <div class="card-img-top hayvan-foto bg-light d-flex align-items-center justify-content-center text-muted">Fotoğraf yok</div>
+                }
+
+                <div class="card-body">
+                    <h5 class="card-title">@item.Ad</h5>
+                    <p class="card-text text-muted mb-2">
+                        @item.Tur@(string.IsNullOrEmpty(item.Irk) ? "" : " · " + item.Irk)
+                    </p>
+                    <ul class="list-unstyled small mb-0">
+                        <li><strong>Doğum tarihi:</strong> @item.DogumTarihi.ToString("dd.MM.yyyy")</li>
+                        <li><strong>Kilo:</strong> @item.Kilo.ToString("0.##") kg</li>
+                    </ul>
+                </div>
+
+                <div class="card-footer bg-transparent d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('@item.Ad ve aşı kayıtları silinecek. Devam edilsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @if (!Model.Any())

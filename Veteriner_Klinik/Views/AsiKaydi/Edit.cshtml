@@ -1,0 +1,51 @@
+﻿@model Veteriner_Klinik.Models.AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">Aşı Kaydını Düzenle</h3>
+
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    @* Aşının hangi hayvana ait olduğu değiştirilemez, yalnızca gösterilir *@
+                    <div class="mb-3">
+                        <label class="form-label">Evcil Hayvan</label>
+                        <input class="form-control" value="@Model.EvcilHayvan?.Ad" disabled />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AsiAdi" class="form-label"></label>
+                        <input asp-for="AsiAdi" class="form-control" />
+                        <span asp-validation-for="AsiAdi" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="YapilmaTarihi" class="form-label"></label>
+                            <input asp-for="YapilmaTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="YapilmaTarihi" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                            <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

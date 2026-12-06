@@ -28,6 +28,7 @@ namespace Veteriner_Klinik.Data
             //postgreSQL'de DateTime için saat dilimsiz sütun 
             b.Entity<Randevu>().Property(x => x.BaslangicZamani).HasColumnType("timestamp without time zone");
             b.Entity<Randevu>().Property(x => x.BitisZamani).HasColumnType("timestamp without time zone");
+            b.Entity<Randevu>().Property(x => x.OdemeTarihi).HasColumnType("timestamp without time zone");
 
             //randevusu olan hayvan, hekim veya hizmet silinemesin (zincirleme silme olmasın)
             b.Entity<Randevu>().HasOne(r => r.Veteriner).WithMany().HasForeignKey(r => r.VeterinerId).OnDelete(DeleteBehavior.Restrict);
