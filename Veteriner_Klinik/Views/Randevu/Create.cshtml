@@ -1,0 +1,135 @@
+﻿@model Veteriner_Klinik.ViewModels.RandevuAlVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">Randevu Al</h3>
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    @* Script bu iki alanı, tıklanan saat butonuna göre doldurur *@
+                    <input type="hidden" asp-for="VeterinerId" />
+                    <input type="hidden" asp-for="Baslangic" />
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="(SelectList)ViewBag.Hayvanlar" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" asp-items="(List<SelectListItem>)ViewBag.Hizmetler" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="HizmetId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Tarih" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Uygun Hekim ve Saatler</label>
+                        <div id="slotAlani" class="border rounded p-3 bg-light">
+                            <span class="text-muted">Önce hizmet ve tarih seçiniz.</span>
+                        </div>
+                        <span asp-validation-for="Baslangic" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Randevu Al</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(function () {
+            var $hizmet = $('#HizmetId');
+            var $tarih = $('#Tarih');
+            var $alan = $('#slotAlani');
+            var $vet = $('#VeterinerId');
+            var $bas = $('#Baslangic');
+
+            // Alana düz bir mesaj yazar (metin olarak eklenir, HTML olarak yorumlanmaz)
+            function mesajYaz(metin, sinif) {
+                $alan.empty().append($('<span>').addClass(sinif).text(metin));
+            }
+
+            // Seçilen hizmet ve tarihe göre uygun saatleri sunucudan getirir
+            function saatleriYukle() {
+                $vet.val('');
+                $bas.val('');
+
+                var hizmetId = $hizmet.val();
+                var tarih = $tarih.val();
+                if (!hizmetId || !tarih) {
+                    mesajYaz('Önce hizmet ve tarih seçiniz.', 'text-muted');
+                    return;
+                }
+
+                mesajYaz('Uygun saatler yükleniyor...', 'text-muted');
+
+                $.getJSON('@Url.Action("UygunSaatler", "Randevu")', { hizmetId: hizmetId, tarih: tarih })
+                    .done(function (hekimler) {
+                        $alan.empty();
+                        if (hekimler.length === 0) {
+                            mesajYaz('Bu tarihte uygun saat bulunamadı. Lütfen başka bir tarih deneyin.', 'text-danger');
+                            return;
+                        }
+
+                        // Her hekim için bir başlık ve altında saat butonları
+                        $.each(hekimler, function (i, hekim) {
+                            var $blok = $('<div>').addClass('mb-3');
+                            $blok.append($('<div>').addClass('fw-semibold mb-2').text(hekim.ad));
+
+                            var $butonlar = $('<div>').addClass('d-flex flex-wrap gap-2');
+                            $.each(hekim.saatler, function (j, s) {
+                                var $btn = $('<button type="button">')
+                                    .addClass('btn btn-sm btn-outline-primary saat-btn')
+                                    .text(s.saat)
+                                    .data('vet', hekim.veterinerId)
+                                    .data('bas', s.baslangic);
+                                $butonlar.append($btn);
+                            });
+
+                            $blok.append($butonlar);
+                            $alan.append($blok);
+                        });
+                    })
+                    .fail(function () {
+                        mesajYaz('Saatler yüklenemedi. Lütfen tekrar deneyiniz.', 'text-danger');
+                    });
+            }
+
+            // Saat butonuna tıklanınca seçimi gizli alanlara yaz ve butonu vurgula
+            $alan.on('click', '.saat-btn', function () {
+                $alan.find('.saat-btn').removeClass('active');
+                $(this).addClass('active');
+                $vet.val($(this).data('vet'));
+                $bas.val($(this).data('bas'));
+            });
+
+            $hizmet.on('change', saatleriYukle);
+            $tarih.on('change', saatleriYukle);
+
+            // Sayfa açıldığında (ör. hata sonrası) alanlar doluysa saatleri yeniden getir
+            saatleriYukle();
+        });
+    </script>
+}

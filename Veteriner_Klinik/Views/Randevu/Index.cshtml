@@ -1,0 +1,66 @@
+﻿@model IEnumerable<Veteriner_Klinik.Models.Randevu>
+@using Veteriner_Klinik.Models
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Randevularım</h3>
+    <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
+</div>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm randevu-karti">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>@item.EvcilHayvan?.Ad</span>
+                    <span class="badge @item.Durum.Rozet()">@item.Durum.Ad()</span>
+                </div>
+
+                <div class="card-body">
+                    <h5 class="card-title">@item.Hizmet?.HizmetAdi</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li><strong>Hekim:</strong> @item.Veteriner?.AdSoyad</li>
+                        <li><strong>Tarih:</strong> @item.BaslangicZamani.ToString("dd.MM.yyyy")</li>
+                        <li><strong>Saat:</strong> @item.BaslangicZamani.ToString("HH:mm") - @item.BitisZamani.ToString("HH:mm") (@item.Sure dk)</li>
+                        <li><strong>Ücret:</strong> @item.Ucret.ToString("N2") TL</li>
+                    </ul>
+
+                    @if (!string.IsNullOrWhiteSpace(item.MuayeneNotu))
+                    {
+                        <hr />
+                        <p class="small mb-0"><strong>Muayene notu:</strong> @item.MuayeneNotu</p>
+                    }
+                </div>
+
+                @* İptal yalnızca bekleyen veya onaylanmış ve henüz başlamamış randevular için görünür *@
+                @if ((item.Durum == RandevuDurumu.Bekliyor || item.Durum == RandevuDurumu.Onaylandi) && item.BaslangicZamani > simdi)
+                {
+                    <div class="card-footer bg-transparent">
+                        <form asp-action="Iptal" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu randevu iptal edilecek. Devam edilsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Randevuyu İptal Et</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz randevunuz yok.</p>
+}

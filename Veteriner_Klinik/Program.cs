@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Veteriner_Klinik.Data;
 using Veteriner_Klinik.Models;
+using Veteriner_Klinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,8 +23,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
     o.Password.RequireNonAlphanumeric = false;
     o.Password.RequiredUniqueChars = 1;
 })
+
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
+// Randevu iş kuralları tek serviste: MVC, API ve MCP aynı servisi kullanacak
+builder.Services.AddScoped<IRandevuService, RandevuService>();//buraya ekledim.
 
 // Giriş ve yetkisiz erişim sayfaları (2. günde AccountController'da yazacağız)
 builder.Services.ConfigureApplicationCookie(o =>
