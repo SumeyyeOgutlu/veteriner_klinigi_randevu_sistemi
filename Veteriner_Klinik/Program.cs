@@ -29,11 +29,13 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
 // Randevu iş kuralları tek serviste: MVC, API ve MCP aynı servisi kullanacak
 builder.Services.AddScoped<IRandevuService, RandevuService>();//buraya ekledim.
 
+builder.Services.AddScoped<IAsiService, AsiService>();//geminin dediğini buraya ekledim.
+
 // Giriş ve yetkisiz erişim sayfaları (2. günde AccountController'da yazacağız)
 builder.Services.ConfigureApplicationCookie(o =>
 {
-    o.LoginPath = "/Account/Login";
-    o.AccessDeniedPath = "/Account/AccessDenied";
+    o.LoginPath = "/Hesap/Login";
+    o.AccessDeniedPath = "/Hesap/AccessDenied";
 });
 
 var app = builder.Build();

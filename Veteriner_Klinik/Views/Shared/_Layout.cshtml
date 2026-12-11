@@ -44,14 +44,13 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevularım</a></li><!--buarya ekledim-->
-
-                            </li>
-                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="AsiKaydi" asp-action="Index">Aşı Kayıtları</a></li>
-                            
+                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="AsiKaydi" asp-action="Index">Aşı Kayıtları</a></li>
+                            </li>  
                         }
                         @if (User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="VeterinerPanel" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="VeterinerAsi" asp-action="Index">Aşı Kayıtları</a></li>
                         }
                     </ul>
 

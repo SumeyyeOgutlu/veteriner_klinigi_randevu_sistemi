@@ -70,6 +70,7 @@
                 @if (item.Durum == RandevuDurumu.Bekliyor || item.Durum == RandevuDurumu.Onaylandi || item.Durum == RandevuDurumu.Tamamlandi)
                 {
                     <div class="card-footer bg-transparent">
+                       
 
                         @if (item.Durum == RandevuDurumu.Bekliyor)
                         {
@@ -101,6 +102,10 @@
                                 <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#tamamla-@item.Id">
                                     Tamamla ve Not Gir
                                 </button>
+                                @* Sadece saati gelmiş randevularda görünür *@
+                                <a asp-controller="VeterinerAsi" asp-action="Create" asp-route-hayvanId="@item.EvcilHayvanId" class="btn btn-sm btn-outline-success ms-1">
+                                    + Aşı Ekle
+                                </a>
                                 <div class="collapse mt-3" id="tamamla-@item.Id">
                                     <form asp-action="Tamamla" asp-route-id="@item.Id" method="post">
                                         <input type="hidden" name="durum" value="@seciliDurum" />
@@ -126,6 +131,10 @@
                             <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#not-@item.Id">
                                 Muayene Notu
                             </button>
+                            @* Tamamlanmış muayenelerde de aşı eklenebilsin *@
+                            <a asp-controller="VeterinerAsi" asp-action="Create" asp-route-hayvanId="@item.EvcilHayvanId" class="btn btn-sm btn-outline-success ms-1">
+                                + Aşı Ekle
+                            </a>
                             <div class="collapse mt-3" id="not-@item.Id">
                                 <form asp-action="NotKaydet" asp-route-id="@item.Id" method="post">
                                     <input type="hidden" name="durum" value="@seciliDurum" />
