@@ -36,5 +36,9 @@ namespace Veteriner_Klinik.Services
 
         // Yalnızca ilgili veteriner: tamamlanmış randevunun muayene notunu ekler veya günceller
         Task<RandevuSonuc> NotKaydetAsync(int randevuId, string kullaniciId, string? muayeneNotu);
+
+        // Admin: yalnızca reddedilmiş veya iptal edilmiş randevuyu siler.
+        // Yetki kontrolü serviste değil, çağıran admin controller'ındadır; başka yerden çağrılırsa yetki ayrıca kontrol edilmelidir.
+        Task<RandevuSonuc> SilAsync(int randevuId);
     }
 }

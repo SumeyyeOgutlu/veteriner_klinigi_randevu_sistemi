@@ -261,6 +261,22 @@ namespace Veteriner_Klinik.Services
             return RandevuSonuc.Basari("Muayene notu kaydedildi.", randevu);
         }
 
+        // ---------- SİLME (admin) ----------
+        public async Task<RandevuSonuc> SilAsync(int randevuId)
+        {
+            var randevu = await _db.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId);
+            if (randevu == null) return RandevuSonuc.Hata("Randevu bulunamadı.");
+
+            // Geçmiş kayıtlar ve ciro korunur: yalnızca reddedilmiş veya iptal edilmiş randevu silinebilir
+            if (randevu.Durum != RandevuDurumu.Reddedildi && randevu.Durum != RandevuDurumu.IptalEdildi)
+                return RandevuSonuc.Hata("Yalnızca reddedilmiş veya iptal edilmiş randevular silinebilir. Bekleyen ve onaylı randevuları önce reddedin; tamamlanmış randevular geçmiş ve ciro kayıtları için silinemez.");
+
+            _db.Randevular.Remove(randevu);
+            await _db.SaveChangesAsync();
+
+            return RandevuSonuc.Basari("Randevu silindi.", randevu);
+        }
+
         // Seçilen saat neden uygun değil? Kullanıcıya anlaşılır bir mesaj üretir.
         private async Task<string> UygunsuzlukNedeniAsync(int veterinerId, DateTime baslangic, DateTime bitis)
         {

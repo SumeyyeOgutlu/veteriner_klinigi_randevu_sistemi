@@ -1,0 +1,149 @@
+﻿@model IEnumerable<Veteriner_Klinik.Models.Randevu>
+@using Veteriner_Klinik.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Randevular";
+    var simdi = DateTime.Now;
+    var seciliDurum = (RandevuDurumu?)ViewBag.Durum;   // seçili filtre (null = tümü)
+    int bekleyen = (int)ViewBag.BekleyenSayisi;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Randevular</h3>
+    @if (bekleyen > 0)
+    {
+        <a asp-action="Index" asp-route-durum="@RandevuDurumu.Bekliyor" class="btn btn-warning">
+            Onay bekleyen <span class="badge bg-danger">@bekleyen</span>
+        </a>
+    }
+</div>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@* Filtreler *@
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-4">
+    <div class="col-md-3">
+        <label class="form-label small mb-1">Durum</label>
+        <select name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@d" selected="@(seciliDurum == d)">@d.Ad()</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small mb-1">Hekim</label>
+        <select name="veterinerId" asp-items="(SelectList)ViewBag.Hekimler" class="form-select">
+            <option value="">Tüm hekimler</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-1">Başlangıç tarihi</label>
+        <input type="date" name="baslangic" value="@ViewBag.Baslangic" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-1">Bitiş tarihi</label>
+        <input type="date" name="bitis" value="@ViewBag.Bitis" class="form-control" />
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih ve Saat</th>
+                <th>Hayvan</th>
+                <th>Sahibi</th>
+                <th>Hizmet</th>
+                <th>Hekim</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @item.BaslangicZamani.ToString("dd.MM.yyyy")<br />
+                        <span class="small text-muted">@item.BaslangicZamani.ToString("HH:mm") - @item.BitisZamani.ToString("HH:mm")</span>
+                    </td>
+                    <td>
+                        @item.EvcilHayvan?.Ad
+                        <div class="small text-muted">@item.EvcilHayvan?.Tur</div>
+                    </td>
+                    <td>
+                        @item.EvcilHayvan?.Sahip?.AdSoyad
+                        <div class="small text-muted">@item.EvcilHayvan?.Sahip?.Email</div>
+                    </td>
+                    <td>
+                        @item.Hizmet?.HizmetAdi
+                        @if (!string.IsNullOrWhiteSpace(item.MuayeneNotu))
+                        {
+                            <div class="small text-muted">Not: @item.MuayeneNotu</div>
+                        }
+                    </td>
+                    <td>@item.Veteriner?.AdSoyad</td>
+                    <td>@item.Ucret.ToString("N2") TL</td>
+                    <td><span class="badge @item.Durum.Rozet()">@item.Durum.Ad()</span></td>
+                    <td class="text-end">
+                        @{
+                            bool gelecekte = item.BaslangicZamani > simdi;
+                        }
+
+                        @* Onay: yalnızca bekleyen ve saati gelmemiş randevu *@
+                        @if (item.Durum == RandevuDurumu.Bekliyor && gelecekte)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <input type="hidden" name="donus" value="@Context.Request.QueryString" />
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                        }
+
+                        @* Red: bekleyen randevu her zaman, onaylı randevu yalnızca saati gelmediyse *@
+                        @if (item.Durum == RandevuDurumu.Bekliyor || (item.Durum == RandevuDurumu.Onaylandi && gelecekte))
+                        {
+                            <form asp-action="Reddet" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu randevu reddedilecek. Devam edilsin mi?');">
+                                <input type="hidden" name="donus" value="@Context.Request.QueryString" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+
+                        @* Silme: yalnızca reddedilmiş veya iptal edilmiş randevu *@
+                        @if (item.Durum == RandevuDurumu.Reddedildi || item.Durum == RandevuDurumu.IptalEdildi)
+                        {
+                            <form asp-action="Sil" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu randevu kalıcı olarak silinecek. Devam edilsin mi?');">
+                                <input type="hidden" name="donus" value="@Context.Request.QueryString" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Bu filtreye uygun randevu bulunamadı.</p>
+}
+else if ((bool)ViewBag.UstSinirAsildi)
+{
+    <p class="small text-muted">En yeni 300 randevu gösteriliyor. Daha eskilerini görmek için filtreleri kullanın.</p>
+}
