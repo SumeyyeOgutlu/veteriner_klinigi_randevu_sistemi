@@ -1,0 +1,147 @@
+﻿@model IEnumerable<Veteriner_Klinik.Models.Randevu>
+@using Veteriner_Klinik.Models
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+    var seciliDurum = (RandevuDurumu?)ViewBag.Durum;   // seçili filtre (null = tümü)
+    int bekleyen = (int)ViewBag.BekleyenSayisi;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Randevularım</h3>
+    <span class="text-muted">@ViewBag.HekimAdSoyad</span>
+</div>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["Basarili"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@* Duruma göre filtre sekmeleri *@
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item">
+        <a class="nav-link @(seciliDurum == null ? "active" : "")" asp-action="Index">Tümü</a>
+    </li>
+    @foreach (var d in new[] { RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi, RandevuDurumu.Tamamlandi, RandevuDurumu.Reddedildi, RandevuDurumu.IptalEdildi })
+    {
+        <li class="nav-item">
+            <a class="nav-link @(seciliDurum == d ? "active" : "")" asp-action="Index" asp-route-durum="@d">
+                @d.Ad()
+                @if (d == RandevuDurumu.Bekliyor && bekleyen > 0)
+                {
+                    <span class="badge bg-danger ms-1">@bekleyen</span>
+                }
+            </a>
+        </li>
+    }
+</ul>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm randevu-karti">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>@item.EvcilHayvan?.Ad</span>
+                    <span class="badge @item.Durum.Rozet()">@item.Durum.Ad()</span>
+                </div>
+
+                <div class="card-body">
+                    <h5 class="card-title">@item.Hizmet?.HizmetAdi</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li><strong>Tarih:</strong> @item.BaslangicZamani.ToString("dd.MM.yyyy")</li>
+                        <li><strong>Saat:</strong> @item.BaslangicZamani.ToString("HH:mm") - @item.BitisZamani.ToString("HH:mm") (@item.Sure dk)</li>
+                        <li><strong>Hayvan:</strong> @item.EvcilHayvan?.Tur@(string.IsNullOrEmpty(item.EvcilHayvan?.Irk) ? "" : " · " + item.EvcilHayvan?.Irk), @item.EvcilHayvan?.Kilo.ToString("0.##") kg</li>
+                        <li><strong>Sahibi:</strong> @item.EvcilHayvan?.Sahip?.AdSoyad</li>
+                    </ul>
+
+                    @if (!string.IsNullOrWhiteSpace(item.MuayeneNotu))
+                    {
+                        <hr />
+                        <p class="small mb-0"><strong>Muayene notu:</strong> @item.MuayeneNotu</p>
+                    }
+                </div>
+
+                @* İşlem alanı: yalnızca işlem yapılabilecek durumlarda görünür *@
+                @if (item.Durum == RandevuDurumu.Bekliyor || item.Durum == RandevuDurumu.Onaylandi || item.Durum == RandevuDurumu.Tamamlandi)
+                {
+                    <div class="card-footer bg-transparent">
+
+                        @if (item.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <div class="d-flex gap-2">
+                                @* Saati geçmiş randevu onaylanamaz, yalnızca reddedilebilir *@
+                                @if (item.BaslangicZamani > simdi)
+                                {
+                                    <form asp-action="Onayla" asp-route-id="@item.Id" method="post">
+                                        <input type="hidden" name="durum" value="@seciliDurum" />
+                                        <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                    </form>
+                                }
+                                <form asp-action="Reddet" asp-route-id="@item.Id" method="post"
+                                      onsubmit="return confirm('Bu randevu reddedilecek. Devam edilsin mi?');">
+                                    <input type="hidden" name="durum" value="@seciliDurum" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                            </div>
+                            @if (item.BaslangicZamani <= simdi)
+                            {
+                                <div class="small text-muted mt-2">Saati geçmiş randevu onaylanamaz, reddedebilirsiniz.</div>
+                            }
+                        }
+                        else if (item.Durum == RandevuDurumu.Onaylandi)
+                        {
+                            @if (item.BaslangicZamani <= simdi)
+                            {
+                                @* Randevu saati geldi: tamamla ve muayene notu gir *@
+                                <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#tamamla-@item.Id">
+                                    Tamamla ve Not Gir
+                                </button>
+                                <div class="collapse mt-3" id="tamamla-@item.Id">
+                                    <form asp-action="Tamamla" asp-route-id="@item.Id" method="post">
+                                        <input type="hidden" name="durum" value="@seciliDurum" />
+                                        <label class="form-label small">Muayene notu (isteğe bağlı)</label>
+                                        <textarea name="muayeneNotu" class="form-control mb-2" rows="3" maxlength="1000"></textarea>
+                                        <button type="submit" class="btn btn-sm btn-primary">Randevuyu Tamamla</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                @* Randevu saati gelmedi: yalnızca reddedilebilir (iptal gibi) *@
+                                <form asp-action="Reddet" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Onaylı randevu reddedilecek. Devam edilsin mi?');">
+                                    <input type="hidden" name="durum" value="@seciliDurum" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                            }
+                        }
+                        else
+                        {
+                            @* Tamamlanmış randevu: muayene notu eklenebilir veya düzenlenebilir *@
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#not-@item.Id">
+                                Muayene Notu
+                            </button>
+                            <div class="collapse mt-3" id="not-@item.Id">
+                                <form asp-action="NotKaydet" asp-route-id="@item.Id" method="post">
+                                    <input type="hidden" name="durum" value="@seciliDurum" />
+                                    <textarea name="muayeneNotu" class="form-control mb-2" rows="3" maxlength="1000">@item.MuayeneNotu</textarea>
+                                    <button type="submit" class="btn btn-sm btn-primary">Notu Kaydet</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Bu filtreye uygun randevu bulunamadı.</p>
+}

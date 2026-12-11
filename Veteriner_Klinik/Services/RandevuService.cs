@@ -7,6 +7,8 @@ namespace Veteriner_Klinik.Services
     public class RandevuService : IRandevuService
     {
         private const int SlotAdimiDakika = 15;   // saatler 15 dakikalık adımlarla listelenir
+
+        //private static int Ebob(int a, int b) => b == 0 ? a : Ebob(b, a % b);//bunu ekledim
         private readonly AppDbContext _db;
 
         public RandevuService(AppDbContext db)
@@ -26,6 +28,10 @@ namespace Veteriner_Klinik.Services
             var hizmet = await _db.Hizmetler.FirstOrDefaultAsync(h => h.Id == hizmetId && h.Aktif);
             var klinik = await _db.Klinikler.FirstOrDefaultAsync();
             if (hizmet == null || klinik == null) return sonuc;
+            // Saat adımı: aktif hizmet sürelerinin EBOB'u (en az 5 dakika).
+            // Yeni hizmet eklenince ya da bir hizmet pasife alınınca adım kendiliğinden güncellenir.
+            //var aktifSureler = await _db.Hizmetler.Where(h => h.Aktif).Select(h => h.Sure).ToListAsync();//bunlar ekledim
+            //int adim = aktifSureler.Count == 0 ? 15 : Math.Max(5, aktifSureler.Aggregate(Ebob));//bunları ekledim
 
             // Bu hizmeti veren AKTİF hekimler ve müsaitlikleri
             IQueryable<Veteriner> hekimSorgu = _db.Veterinerler
@@ -66,7 +72,7 @@ namespace Veteriner_Klinik.Services
                     // Aralık içinde 15 dakikalık adımlarla, hizmetin sığdığı her başlangıç saatini dene
                     for (var bas = tarih.ToDateTime(aralikBas);
                          bas.AddMinutes(hizmet.Sure) <= sonSinir;
-                         bas = bas.AddMinutes(SlotAdimiDakika))
+                         bas = bas.AddMinutes(SlotAdimiDakika))//burayı değiştirdim.
                     {
                         var bit = bas.AddMinutes(hizmet.Sure);
 
@@ -163,6 +169,96 @@ namespace Veteriner_Klinik.Services
             await _db.SaveChangesAsync();
 
             return RandevuSonuc.Basari("Randevu iptal edildi.", randevu);
+        }
+        private async Task<Randevu?> YonetilebilirRandevuGetirAsync(int randevuId, string kullaniciId, bool adminMi)
+        {
+            var sorgu = _db.Randevular
+                .Include(r => r.EvcilHayvan)
+                .Include(r => r.Veteriner)
+                .Where(r => r.Id == randevuId);
+
+            if (!adminMi)
+                sorgu = sorgu.Where(r => r.Veteriner!.UserId == kullaniciId);
+
+            return await sorgu.FirstOrDefaultAsync();
+        }
+
+        public async Task<RandevuSonuc> OnaylaAsync(int randevuId, string kullaniciId, bool adminMi)
+        {
+            var randevu = await YonetilebilirRandevuGetirAsync(randevuId, kullaniciId, adminMi);
+            if (randevu == null) return RandevuSonuc.Hata("Randevu bulunamadı.");
+
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+                return RandevuSonuc.Hata("Yalnızca onay bekleyen randevular onaylanabilir.");
+
+            if (randevu.BaslangicZamani <= DateTime.Now)
+                return RandevuSonuc.Hata("Saati geçmiş bir randevu onaylanamaz. Reddedebilirsiniz.");
+
+            randevu.Durum = RandevuDurumu.Onaylandi;
+            await _db.SaveChangesAsync();
+
+            return RandevuSonuc.Basari($"{randevu.EvcilHayvan!.Ad} için randevu onaylandı.", randevu);
+        }
+
+        public async Task<RandevuSonuc> ReddetAsync(int randevuId, string kullaniciId, bool adminMi)
+        {
+            var randevu = await YonetilebilirRandevuGetirAsync(randevuId, kullaniciId, adminMi);
+            if (randevu == null) return RandevuSonuc.Hata("Randevu bulunamadı.");
+
+            // Bekleyen randevu her zaman reddedilebilir; onaylı randevu yalnızca saati gelmediyse
+            bool reddedilebilir =
+                randevu.Durum == RandevuDurumu.Bekliyor ||
+                (randevu.Durum == RandevuDurumu.Onaylandi && randevu.BaslangicZamani > DateTime.Now);
+
+            if (!reddedilebilir)
+                return RandevuSonuc.Hata("Bu randevu reddedilemez.");
+
+            randevu.Durum = RandevuDurumu.Reddedildi;
+            await _db.SaveChangesAsync();
+
+            return RandevuSonuc.Basari($"{randevu.EvcilHayvan!.Ad} için randevu reddedildi.", randevu);
+        }
+
+        public async Task<RandevuSonuc> TamamlaAsync(int randevuId, string kullaniciId, string? muayeneNotu)
+        {
+            // adminMi: false -> yalnızca randevunun kendi hekimi tamamlayabilir
+            var randevu = await YonetilebilirRandevuGetirAsync(randevuId, kullaniciId, adminMi: false);
+            if (randevu == null) return RandevuSonuc.Hata("Randevu bulunamadı.");
+
+            if (randevu.Durum != RandevuDurumu.Onaylandi)
+                return RandevuSonuc.Hata("Yalnızca onaylanmış randevular tamamlanabilir.");
+
+            if (randevu.BaslangicZamani > DateTime.Now)
+                return RandevuSonuc.Hata("Randevu saati henüz gelmedi, tamamlanamaz.");
+
+            // Muayene notu isteğe bağlıdır; girildiyse uzunluğu sınırlıdır
+            var not = string.IsNullOrWhiteSpace(muayeneNotu) ? null : muayeneNotu.Trim();
+            if (not != null && not.Length > 1000)
+                return RandevuSonuc.Hata("Muayene notu en fazla 1000 karakter olabilir.");
+
+            randevu.Durum = RandevuDurumu.Tamamlandi;
+            randevu.MuayeneNotu = not;
+            await _db.SaveChangesAsync();
+
+            return RandevuSonuc.Basari($"{randevu.EvcilHayvan!.Ad} için randevu tamamlandı.", randevu);
+        }
+
+        public async Task<RandevuSonuc> NotKaydetAsync(int randevuId, string kullaniciId, string? muayeneNotu)
+        {
+            var randevu = await YonetilebilirRandevuGetirAsync(randevuId, kullaniciId, adminMi: false);
+            if (randevu == null) return RandevuSonuc.Hata("Randevu bulunamadı.");
+
+            if (randevu.Durum != RandevuDurumu.Tamamlandi)
+                return RandevuSonuc.Hata("Muayene notu yalnızca tamamlanmış randevulara girilebilir.");
+
+            var not = string.IsNullOrWhiteSpace(muayeneNotu) ? null : muayeneNotu.Trim();
+            if (not != null && not.Length > 1000)
+                return RandevuSonuc.Hata("Muayene notu en fazla 1000 karakter olabilir.");
+
+            randevu.MuayeneNotu = not;
+            await _db.SaveChangesAsync();
+
+            return RandevuSonuc.Basari("Muayene notu kaydedildi.", randevu);
         }
 
         // Seçilen saat neden uygun değil? Kullanıcıya anlaşılır bir mesaj üretir.
