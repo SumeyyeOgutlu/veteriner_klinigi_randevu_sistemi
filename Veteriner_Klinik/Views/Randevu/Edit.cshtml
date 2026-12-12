@@ -1,0 +1,134 @@
+﻿@model Veteriner_Klinik.ViewModels.RandevuDuzenleVM
+@{
+    ViewData["Title"] = "Randevuyu Yeniden Planla";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">Randevuyu Yeniden Planla</h3>
+
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="HizmetId" />
+                    <input type="hidden" asp-for="VeterinerId" />
+                    <input type="hidden" asp-for="Baslangic" />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Evcil Hayvan</label>
+                            <input class="form-control" value="@Model.HayvanAd" disabled />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hizmet</label>
+                            <input class="form-control" value="@Model.HizmetAd" disabled />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Tarih" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Uygun Hekim ve Saatler</label>
+                        <div id="slotAlani" class="border rounded p-3 bg-light">
+                            <span class="text-muted">Uygun saatler yükleniyor...</span>
+                        </div>
+                        <span asp-validation-for="Baslangic" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(function () {
+            var hizmetId = $('#HizmetId').val();
+            var randevuId = $('#Id').val();
+            var $tarih = $('#Tarih');
+            var $alan = $('#slotAlani');
+            var $vet = $('#VeterinerId');
+            var $bas = $('#Baslangic');
+            var ilkYukleme = true;
+
+            function mesajYaz(metin, sinif) {
+                $alan.empty().append($('<span>').addClass(sinif).text(metin));
+            }
+
+            function saatleriYukle() {
+                var seciliVet = ilkYukleme ? $vet.val() : '';
+                var seciliBas = ilkYukleme ? $bas.val() : '';
+
+                if (!ilkYukleme) {
+                    $vet.val('');
+                    $bas.val('');
+                }
+                ilkYukleme = false;
+
+                var tarih = $tarih.val();
+                if (!tarih) {
+                    mesajYaz('Lütfen tarih seçiniz.', 'text-muted');
+                    return;
+                }
+
+                mesajYaz('Uygun saatler yükleniyor...', 'text-muted');
+
+                $.getJSON('@Url.Action("UygunSaatler", "Randevu")', { hizmetId: hizmetId, tarih: tarih, haricRandevuId: randevuId })
+                    .done(function (hekimler) {
+                        $alan.empty();
+                        if (hekimler.length === 0) {
+                            mesajYaz('Bu tarihte uygun saat bulunamadı. Lütfen başka bir tarih deneyin.', 'text-danger');
+                            return;
+                        }
+
+                        $.each(hekimler, function (i, hekim) {
+                            var $blok = $('<div>').addClass('mb-3');
+                            $blok.append($('<div>').addClass('fw-semibold mb-2').text(hekim.ad));
+
+                            var $butonlar = $('<div>').addClass('d-flex flex-wrap gap-2');
+                            $.each(hekim.saatler, function (j, s) {
+                                var $btn = $('<button type="button">')
+                                    .addClass('btn btn-sm btn-outline-primary saat-btn')
+                                    .text(s.saat)
+                                    .data('vet', hekim.veterinerId)
+                                    .data('bas', s.baslangic);
+
+                                if (String(hekim.veterinerId) === String(seciliVet) && s.baslangic === seciliBas) {
+                                    $btn.addClass('active');
+                                }
+
+                                $butonlar.append($btn);
+                            });
+
+                            $blok.append($butonlar);
+                            $alan.append($blok);
+                        });
+                    })
+                    .fail(function () {
+                        mesajYaz('Saatler yüklenemedi. Lütfen tekrar deneyiniz.', 'text-danger');
+                    });
+            }
+
+            $alan.on('click', '.saat-btn', function () {
+                $alan.find('.saat-btn').removeClass('active');
+                $(this).addClass('active');
+                $vet.val($(this).data('vet'));
+                $bas.val($(this).data('bas'));
+            });
+
+            $tarih.on('change', saatleriYukle);
+            saatleriYukle();
+        });
+    </script>
+}

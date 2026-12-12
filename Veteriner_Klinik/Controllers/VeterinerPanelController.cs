@@ -26,9 +26,9 @@ namespace Veteriner_Klinik.Controllers
         // Giriş yapan kullanıcının Id'si
         private string KullaniciId => _userManager.GetUserId(User)!;
 
-        // Giriş yapan kullanıcıya bağlı hekim kaydı (Veteriner.UserId üzerinden)
+        // Giriş yapan kullanıcıya bağlı hekim kaydı Veteriner.UserId üzerinden bakılacak. ayrıca aktif bir hekim mi diye de konrtol var.
         private Task<Veteriner?> BenimHekimKaydim() =>
-            _db.Veterinerler.FirstOrDefaultAsync(v => v.UserId == KullaniciId);
+            _db.Veterinerler.FirstOrDefaultAsync(v => v.UserId == KullaniciId && v.Aktif);
 
         // READ: hekimin kendi randevuları, isteğe bağlı olarak duruma göre filtrelenir
         public async Task<IActionResult> Index(RandevuDurumu? durum)

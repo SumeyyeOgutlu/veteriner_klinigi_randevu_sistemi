@@ -46,9 +46,11 @@
                 </div>
 
                 @* İptal yalnızca bekleyen veya onaylanmış ve henüz başlamamış randevular için görünür *@
+                @* Yeniden planlama yalnızca bekleyen, iptal ise bekleyen/onaylanmış ve saati gelmemiş randevular için görünür *@
                 @if ((item.Durum == RandevuDurumu.Bekliyor || item.Durum == RandevuDurumu.Onaylandi) && item.BaslangicZamani > simdi)
                 {
-                    <div class="card-footer bg-transparent">
+                    <div class="card-footer bg-transparent d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Randevuyu Düzenle</a>
                         <form asp-action="Iptal" asp-route-id="@item.Id" method="post" class="d-inline"
                               onsubmit="return confirm('Bu randevu iptal edilecek. Devam edilsin mi?');">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Randevuyu İptal Et</button>

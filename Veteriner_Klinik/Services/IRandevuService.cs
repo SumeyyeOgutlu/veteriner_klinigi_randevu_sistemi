@@ -15,7 +15,7 @@ namespace Veteriner_Klinik.Services
          Task<RandevuSonuc> UyeIptalAsync(string kullaniciId, int randevuId);*/
 
         // Bir hizmet için, verilen günde randevu alınabilecek tüm saatleri döner (isteğe bağlı tek hekime filtrelenir)
-        Task<List<UygunSaat>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null);
+        Task<List<UygunSaat>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? haricRandevuId = null);
 
         // Tüm kuralları kontrol edip randevuyu "Bekliyor" olarak oluşturur
         Task<RandevuSonuc> RandevuOlusturAsync(string kullaniciId, int evcilHayvanId, int hizmetId, int veterinerId, DateTime baslangic);
@@ -23,6 +23,8 @@ namespace Veteriner_Klinik.Services
         // Üyenin kendi randevusunu iptal etmesi
         Task<RandevuSonuc> UyeIptalAsync(string kullaniciId, int randevuId);
 
+        // Üye (yalnızca Bekliyor durumundaki kendi randevusunu) veya Admin randevunun hekim, tarih ve saatini günceller
+        Task<RandevuSonuc> RandevuYenidenPlanlaAsync(int randevuId, string kullaniciId, bool adminMi, int yeniVeterinerId, DateTime yeniBaslangic);
         // --- Onay, red ve tamamlama ---
 
         // Veteriner (kendi randevusu) veya admin (herhangi bir randevu) onaylar
