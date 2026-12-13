@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Veteriner_Klinik.Data;
+using Veteriner_Klinik.Dtos;
 using Veteriner_Klinik.Models;
 namespace Veteriner_Klinik.Services
 {
@@ -145,6 +146,74 @@ namespace Veteriner_Klinik.Services
             await _db.SaveChangesAsync();
 
             return (true, "Aşı kaydı silindi.");
+        }
+
+        public async Task<AsiGecmisiDto?> HayvanAsiGecmisiGetirAsync(int hayvanId, string kullaniciId, bool adminMi, bool veterinerMi)
+        {
+            var hayvan = await _db.EvcilHayvanlar
+                .AsNoTracking()
+                .FirstOrDefaultAsync(h => h.Id == hayvanId);
+
+            if (hayvan == null)
+                return null;
+
+            // Yetki kontrolü: Admin her hayvanı, Veteriner randevusu olan hastayı, Üye ise yalnızca kendi hayvanını görebilir
+            bool yetkili = false;
+
+            if (adminMi)
+            {
+                yetkili = true;
+            }
+            else if (veterinerMi)
+            {
+                yetkili = await HekimHayvanaYetkiliMiAsync(kullaniciId, hayvanId);
+            }
+            else
+            {
+                yetkili = hayvan.SahipId == kullaniciId;
+            }
+
+            // Yetkisiz erişimde de null dönerek Controller'ın 404 döndürmesini sağlarız
+            if (!yetkili)
+                return null;
+
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+            // Geçmiş aşılar: Yapılma tarihine göre yeniden eskiye sıralı
+            var gecmisAsilar = await _db.AsiKayitlari
+                .AsNoTracking()
+                .Where(a => a.EvcilHayvanId == hayvanId)
+                .OrderByDescending(a => a.YapilmaTarihi)
+                .Select(a => new AsiDto
+                {
+                    AsiAdi = a.AsiAdi,
+                    YapilmaTarihi = a.YapilmaTarihi.ToString("yyyy-MM-dd"),
+                    SonrakiDozTarihi = a.SonrakiDozTarihi.HasValue
+                        ? a.SonrakiDozTarihi.Value.ToString("yyyy-MM-dd")
+                        : null
+                })
+                .ToListAsync();
+
+            // Yaklaşan aşılar: Sonraki doz tarihi bugün veya sonrası olanlar, en yakın tarihe göre sıralı
+            var yaklasanAsilar = await _db.AsiKayitlari
+                .AsNoTracking()
+                .Where(a => a.EvcilHayvanId == hayvanId && a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value >= bugun)
+                .OrderBy(a => a.SonrakiDozTarihi)
+                .Select(a => new AsiDto
+                {
+                    AsiAdi = a.AsiAdi,
+                    YapilmaTarihi = a.YapilmaTarihi.ToString("yyyy-MM-dd"),
+                    SonrakiDozTarihi = a.SonrakiDozTarihi!.Value.ToString("yyyy-MM-dd")
+                })
+                .ToListAsync();
+
+            return new AsiGecmisiDto
+            {
+                HayvanId = hayvan.Id,
+                HayvanAdi = hayvan.Ad,
+                Gecmis = gecmisAsilar,
+                Yaklasan = yaklasanAsilar
+            };
         }
     }
 }

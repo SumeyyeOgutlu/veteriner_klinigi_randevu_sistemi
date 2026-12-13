@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "Hizmet ve Ciro Raporu";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Hizmet Türüne Göre Randevu ve Ciro Raporu</h3>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="baslangic" class="form-label">Başlangıç Tarihi</label>
+                <input type="date" id="baslangic" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label for="bitis" class="form-label">Bitiş Tarihi</label>
+                <input type="date" id="bitis" class="form-control" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="button" id="btnFiltrele" class="btn btn-primary">Raporu Getir</button>
+                <button type="button" id="btnTemizle" class="btn btn-outline-secondary">Temizle</button>
+            </div>
+        </div>
+        <div id="hataKutusu" class="alert alert-danger mt-3 d-none"></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Geçerli Randevu</div>
+                <div id="ozetRandevu" class="fs-4 fw-bold text-primary">-</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tamamlanan Randevu</div>
+                <div id="ozetTamamlanan" class="fs-4 fw-bold text-success">-</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-dark h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Ciro (Tamamlanan)</div>
+                <div id="ozetCiro" class="fs-4 fw-bold">-</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet Adı</th>
+                    <th class="text-center">Randevu Sayısı</th>
+                    <th class="text-center">Tamamlanan</th>
+                    <th class="text-end">Toplam Ciro</th>
+                </tr>
+            </thead>
+            <tbody id="raporGovde">
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">Rapor yükleniyor...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // @@ts-nocheck
+        $(function () {
+            function paraFormatla(tutar) {
+                return Number(tutar).toLocaleString('tr-TR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + ' TL';
+            }
+
+            function raporuYukle() {
+                var baslangic = $('#baslangic').val();
+                var bitis = $('#bitis').val();
+                var $hata = $('#hataKutusu');
+                var $govde = $('#raporGovde');
+
+                $hata.addClass('d-none').text('');
+                $govde.html('<tr><td colspan="4" class="text-center text-muted py-4">Yükleniyor...</td></tr>');
+
+                $.getJSON('/api/raporlar/hizmet-ozet', { baslangic: baslangic, bitis: bitis })
+                    .done(function (veri) {
+                        $('#ozetRandevu').text(veri.toplamRandevu);
+                        $('#ozetTamamlanan').text(veri.toplamTamamlanan);
+                        $('#ozetCiro').text(paraFormatla(veri.toplamCiro));
+
+                        $govde.empty();
+                        if (!veri.satirlar || veri.satirlar.length === 0) {
+                            $govde.append('<tr><td colspan="4" class="text-center text-muted py-4">Seçilen aralıkta kayıt bulunamadı.</td></tr>');
+                            return;
+                        }
+
+                        $.each(veri.satirlar, function (i, satir) {
+                            var $tr = $('<tr>');
+                            $tr.append($('<td>').addClass('fw-semibold').text(satir.hizmetAdi));
+                            $tr.append($('<td>').addClass('text-center').text(satir.randevuSayisi));
+                            $tr.append($('<td>').addClass('text-center').text(satir.tamamlananSayisi));
+                            $tr.append($('<td>').addClass('text-end fw-bold').text(paraFormatla(satir.ciro)));
+                            $govde.append($tr);
+                        });
+                    })
+                    .fail(function (xhr) {
+                        var mesaj = (xhr.responseJSON && xhr.responseJSON.mesaj)
+                            ? xhr.responseJSON.mesaj
+                            : 'Rapor alınırken bir hata oluştu.';
+                        $hata.removeClass('d-none').text(mesaj);
+                        $govde.html('<tr><td colspan="4" class="text-center text-danger py-4">Veri getirilemedi.</td></tr>');
+                    });
+            }
+
+            $('#btnFiltrele').on('click', raporuYukle);
+            $('#btnTemizle').on('click', function () {
+                $('#baslangic').val('');
+                $('#bitis').val('');
+                raporuYukle();
+            });
+
+            raporuYukle();
+        });
+    </script>
+}

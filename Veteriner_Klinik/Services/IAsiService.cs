@@ -1,4 +1,5 @@
-﻿using Veteriner_Klinik.Models;
+﻿using Veteriner_Klinik.Dtos;
+using Veteriner_Klinik.Models;
 
 namespace Veteriner_Klinik.Services
 {
@@ -20,5 +21,9 @@ namespace Veteriner_Klinik.Services
         Task<(bool Basarili, string Mesaj)> AsiEkleAsync(string veterinerUserId, AsiKaydi model);
         Task<(bool Basarili, string Mesaj)> AsiGuncelleAsync(string veterinerUserId, AsiKaydi model);
         Task<(bool Basarili, string Mesaj)> AsiSilAsync(string veterinerUserId, int asiId);
+
+        // Üye (kendi hayvanı), veteriner (randevusu olan hastası) veya admin (tüm hayvanlar) için aşı geçmişini ve yaklaşan aşıları döner.
+        // Hayvan yoksa veya kullanıcı yetkili değilse null döner.
+        Task<AsiGecmisiDto?> HayvanAsiGecmisiGetirAsync(int hayvanId, string kullaniciId, bool adminMi, bool veterinerMi);
     }
 }
