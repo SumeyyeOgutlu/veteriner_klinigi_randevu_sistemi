@@ -9,6 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddHttpContextAccessor();//mcp için bunu ekledim.
+
+builder.Services.AddHttpClient();//chatbot için ekledim.
+
 //veri tabanı bağlantısı için gerekli kısım User Secret'e yazılmıştır. user secret'teki kodu okuyup bağlantıyı yapar.
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
@@ -26,6 +30,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
 
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
+
+// MCP ve API istemcileri için Bearer Token kimlik doğrulama şeması
+builder.Services.AddAuthentication()//mcp için bunu ekledim.
+    .AddBearerToken(IdentityConstants.BearerScheme);
+
 // Randevu iş kuralları tek serviste: MVC, API ve MCP aynı servisi kullanacak
 builder.Services.AddScoped<IRandevuService, RandevuService>();//buraya ekledim.
 
@@ -34,10 +43,16 @@ builder.Services.AddScoped<IAsiService, AsiService>();//geminin dediğini buraya
 builder.Services.AddScoped<IHizmetService, HizmetService>();//bunlar 6a için eklediklerim.
 builder.Services.AddScoped<IRaporService, RaporService>();
 
+// MCP Sunucusu ve araçları
+builder.Services//mcp için ekledim
+    .AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 // Giriş ve yetkisiz erişim sayfaları (2. günde AccountController'da yazacağız)
 builder.Services.ConfigureApplicationCookie(o =>
 {
-    o.LoginPath = "/Hesap/Login";
+    /*o.LoginPath = "/Hesap/Login";
     o.AccessDeniedPath = "/Hesap/AccessDenied";
 
     // /api ile başlayan isteklerde login/hata sayfasına yönlendirme yerine 401 ve 403 döndür
@@ -55,6 +70,31 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.Events.OnRedirectToAccessDenied = ctx =>
     {
         if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };*/
+
+    o.LoginPath = "/Hesap/Login";//mcp için ekledim
+    o.AccessDeniedPath = "/Hesap/AccessDenied";
+
+    o.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    o.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
         {
             ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
@@ -84,6 +124,14 @@ app.UseAuthorization();//kimlik doğrulandıktan sonra yetki verilmli.
 app.MapStaticAssets();//derleme sırasında varolan dosyaları sunar. uye uygulama çalışırken foto eklediğinde gözükmez. bunu engellemek için
                       //UseStaticFiles ekeldim.
 app.MapControllers();
+//mcp içn ekledim.
+// /mcp ucu Bearer token ile korunur
+app.MapMcp("/mcp").RequireAuthorization(policy =>
+{
+    policy.AddAuthenticationSchemes(IdentityConstants.BearerScheme);
+    policy.RequireAuthenticatedUser();
+});
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

@@ -214,6 +214,19 @@ namespace Veteriner_Klinik.Services
                 Gecmis = gecmisAsilar,
                 Yaklasan = yaklasanAsilar
             };
+
+        }
+
+        public async Task<EvcilHayvan?> UyeHayvaniniAdIleBulAsync(string kullaniciId, string hayvanAdi)//mpc için bunu ekledim.
+        {
+            if (string.IsNullOrWhiteSpace(hayvanAdi))
+                return null;
+
+            var aranan = hayvanAdi.Trim().ToLower();
+
+            return await _db.EvcilHayvanlar
+                .AsNoTracking()
+                .FirstOrDefaultAsync(h => h.SahipId == kullaniciId && h.Ad.ToLower() == aranan);
         }
     }
 }

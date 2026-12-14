@@ -98,5 +98,108 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- Sağ Alt Köşe Klinik Asistanı Butonu -->
+        <button id="asistan-toggle-btn" type="button" onclick="toggleAsistan()"
+                style="position: fixed; bottom: 24px; right: 24px; z-index: 1050; border-radius: 50px; padding: 12px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);"
+                class="btn btn-primary fw-semibold">
+            🐾 Klinik Asistanı
+        </button>
+
+        <!-- Açılır Sohbet Penceresi -->
+        <div id="asistan-pencere" class="card shadow-lg"
+             style="display: none; position: fixed; bottom: 84px; right: 24px; width: 360px; max-width: 90vw; z-index: 1050; border-radius: 16px; overflow: hidden;">
+        
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+                <span class="fw-bold">🐾 Veteriner Klinik Asistanı</span>
+                <button type="button" class="btn-close btn-close-white" onclick="toggleAsistan()" aria-label="Kapat"></button>
+            </div>
+
+            <div id="asistan-mesajlar" class="card-body"
+                 style="height: 320px; overflow-y: auto; background-color: #f8f9fa; font-size: 0.92rem;">
+                <div class="p-2 mb-2 rounded bg-white border">
+                    Merhaba! Evcil hayvanınızın aşı takvimi veya klinik hizmetlerimiz hakkında bana soru sorabilirsiniz.
+                </div>
+            </div>
+
+            <div class="card-footer bg-white p-2">
+                <div class="input-group">
+                    <input type="text" id="asistan-input" class="form-control"
+                           placeholder="Örn: Pamuk'un aşısı ne zaman?"
+                           onkeypress="if(event.key === 'Enter') mesajGonder()" />
+                    <button class="btn btn-primary" type="button" id="asistan-gonder-btn" onclick="mesajGonder()">
+                        Gönder
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <script>
+        function toggleAsistan() {
+            const pencere = document.getElementById("asistan-pencere");
+            if (!pencere) return;
+            pencere.style.display = (pencere.style.display === "none") ? "block" : "none";
+        }
+
+        async function mesajGonder() {
+            const input = document.getElementById("asistan-input");
+            const mesajlarDiv = document.getElementById("asistan-mesajlar");
+            const gonderBtn = document.getElementById("asistan-gonder-btn");
+            const soru = input.value.trim();
+
+            if (!soru) return;
+
+            mesajlarDiv.innerHTML += `
+                    <div class="d-flex justify-content-end mb-2">
+                        <div class="p-2 rounded bg-primary text-white" style="max-width: 80%;">
+                            ${soru}
+                        </div>
+                    </div>`;
+
+            input.value = "";
+            input.disabled = true;
+            gonderBtn.disabled = true;
+
+            const yukleniyorId = "yukleniyor-" + Date.now();
+            mesajlarDiv.innerHTML += `
+                    <div id="${yukleniyorId}" class="p-2 mb-2 rounded bg-white border text-muted fst-italic" style="max-width: 80%;">
+                        Yanıt hazırlanıyor...
+                    </div>`;
+            mesajlarDiv.scrollTop = mesajlarDiv.scrollHeight;
+
+            try {
+                const response = await fetch("/api/asistan/sor", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ mesaj: soru })
+                });
+
+                const data = await response.json();
+                document.getElementById(yukleniyorId)?.remove();
+
+                const yanitMetni = data.yanit || "Bir hata oluştu.";
+                mesajlarDiv.innerHTML += `
+                        <div class="p-2 mb-2 rounded bg-white border" style="max-width: 85%; white-space: pre-line;">
+                            ${yanitMetni}
+                        </div>`;
+            } catch (err) {
+                document.getElementById(yukleniyorId)?.remove();
+                mesajlarDiv.innerHTML += `
+                        <div class="p-2 mb-2 rounded bg-danger text-white" style="max-width: 85%;">
+                            Sunucuya bağlanırken bir hata oluştu.
+                        </div>`;
+            } finally {
+                input.disabled = false;
+                gonderBtn.disabled = false;
+                input.focus();
+                mesajlarDiv.scrollTop = mesajlarDiv.scrollHeight;
+            }
+        }
+    </script>
+
+
 </body>
 </html>
