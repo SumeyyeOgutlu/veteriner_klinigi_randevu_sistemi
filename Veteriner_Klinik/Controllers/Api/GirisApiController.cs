@@ -28,7 +28,7 @@ namespace Veteriner_Klinik.Controllers.Api
             if (string.IsNullOrWhiteSpace(istek.Email) || string.IsNullOrWhiteSpace(istek.Sifre))
                 return BadRequest(new { mesaj = "E-posta ve şifre zorunludur." });
 
-            // ASP.NET Core Identity'nin standart Bearer token yanıtı üretmesini sağlar
+            //ASP.NET Core Identity nin standart Bearer token yanıtı üretmesini sağlar
             _signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
 
             var sonuc = await _signInManager.PasswordSignInAsync(

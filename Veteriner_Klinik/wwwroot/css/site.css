@@ -1,36 +1,160 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+:root {
+    --bg-main: #EDF2F7;
+    --navy-dark: #1E293B;
+    --coral-primary: #E86A6B;
+    --coral-hover: #D65758;
+    --card-bg: #FFFFFF;
+    --text-muted: #64748B;
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: var(--bg-main);
+    color: var(--navy-dark);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 28px 28px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Yüzen Beyaz Hap (Pill) Navbar */
+.floating-navbar {
+    background-color: #FFFFFF;
+    border-radius: 50px;
+    box-shadow: 0 10px 30px rgba(30, 41, 59, 0.06);
+    padding: 0.65rem 1.75rem;
+    margin-top: 1.25rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.navbar-brand-custom {
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--coral-primary) !important;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
-/*hayvanlarım kısmındaki fotoların aynı boyutta olamsı için bunu ekledim.*/
+
+.floating-navbar .nav-link {
+    color: var(--navy-dark) !important;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: 25px;
+    transition: all 0.2s ease;
+}
+
+    .floating-navbar .nav-link:hover {
+        color: var(--coral-primary) !important;
+        background-color: #FFF1F1;
+    }
+
+/* Mercan Vurgu Butonu */
+.btn-coral {
+    background-color: var(--coral-primary);
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 50px;
+    padding: 0.65rem 1.6rem;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(232, 106, 107, 0.35);
+    transition: all 0.2s ease;
+}
+
+    .btn-coral:hover {
+        background-color: var(--coral-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(232, 106, 107, 0.45);
+    }
+
+.btn-navy-outline {
+    border: 2px solid var(--navy-dark);
+    color: var(--navy-dark);
+    border-radius: 50px;
+    padding: 0.55rem 1.4rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .btn-navy-outline:hover {
+        background-color: var(--navy-dark);
+        color: #FFFFFF;
+    }
+
+/* İç Sayfalar İçin Kart ve Tablo Tasarımı */
+.card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.05);
+}
+
+.table {
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.04);
+}
+
+    .table thead {
+        background-color: var(--navy-dark);
+        color: #FFFFFF;
+    }
+
+/* Hero Başlıkları ve Kartlar */
+.hero-title-coral {
+    color: var(--coral-primary);
+    font-weight: 900;
+    font-size: clamp(2.2rem, 4vw, 3.3rem);
+    line-height: 1.12;
+}
+
+.hero-title-navy {
+    color: var(--navy-dark);
+    font-weight: 900;
+    font-size: clamp(2.2rem, 4vw, 3.3rem);
+    line-height: 1.12;
+}
+
+.feature-badge-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 1.25rem;
+    box-shadow: 0 12px 30px rgba(30, 41, 59, 0.08);
+    transition: transform 0.25s ease;
+}
+
+    .feature-badge-card:hover {
+        transform: translateY(-4px);
+    }
+
+/* Footer */
+.footer-custom {
+    margin-top: auto;
+    background-color: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(203, 213, 225, 0.6);
+    padding: 1.2rem 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+/* Evcil Hayvan Kartları ve Sabit Fotoğraf Boyutu */
+.hayvan-karti {
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .hayvan-karti:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(30, 41, 59, 0.1) !important;
+    }
+
 .hayvan-foto {
-    height: 220px;
+    width: 100%;
+    height: 240px;
     object-fit: cover;
+    object-position: center;
 }

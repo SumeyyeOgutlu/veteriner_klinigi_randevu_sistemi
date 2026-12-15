@@ -1,8 +1,124 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- 1. HERO BÖLÜMÜ -->
+<section class="py-4 py-lg-5">
+    <div class="row align-items-center g-5">
+        <!-- Sol Taraf: Başlık, Açıklama ve Aksiyon Butonu -->
+        <div class="col-lg-6">
+            <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm mb-3 fw-semibold">
+                🩺 Modern Veteriner Randevu & Takip Sistemi
+            </span>
+
+            <h1 class="mb-4">
+                <span class="hero-title-coral d-block">Minik Dostlarınız</span>
+                <span class="hero-title-navy d-block">İçin Güvenilir</span>
+                <span class="hero-title-coral d-block">Veteriner Hizmeti</span>
+            </h1>
+
+            <p class="lead text-muted mb-4" style="font-size: 1.05rem; line-height: 1.7;">
+                Uzman veteriner hekimlerimizle evcil hayvanlarınızın muayene, aşı takibi ve tüm sağlık
+                süreçlerini dijital ortamda kolayca yönetin; saniyeler içinde online randevunuzu oluşturun.
+            </p>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                @if (User.IsInRole("Uye"))
+                {
+                    <a asp-controller="Randevu" asp-action="Create" class="btn btn-coral btn-lg">
+                        <i class="bi bi-calendar-check me-2"></i>Hemen Randevu Al
+                    </a>
+                    <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-navy-outline">
+                        Hayvanlarım
+                    </a>
+                }
+                else if (User.IsInRole("Veteriner"))
+                {
+                    <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-coral btn-lg">
+                        <i class="bi bi-clipboard2-pulse me-2"></i>Randevularımı Yönet
+                    </a>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="AdminRandevu" asp-action="Index" class="btn btn-coral btn-lg">
+                        <i class="bi bi-speedometer2 me-2"></i>Yönetim Paneli
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Hesap" asp-action="Register" class="btn btn-coral btn-lg">
+                        <i class="bi bi-calendar-plus me-2"></i>Üye Ol & Randevu Al
+                    </a>
+                    <a asp-controller="Hesap" asp-action="Login" class="btn btn-navy-outline">
+                        Giriş Yap
+                    </a>
+                }
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Görsel Kart ve Yüzen Özellik Rozetleri -->
+        <div class="col-lg-6">
+            <div class="position-relative p-4 text-center">
+                <div class="bg-white rounded-5 p-4 p-md-5 shadow-sm position-relative">
+                    <div style="font-size: 7.5rem; line-height: 1.1;">🐶🐱</div>
+                    <h4 class="fw-bold mt-3 mb-1" style="color: #1E293B;">Sağlıklı Patiler, Mutlu Yarınlar</h4>
+                    <p class="text-muted small mb-0">Dijital Aşı Karnesi & Kolay Randevu Takibi</p>
+                </div>
+
+                <!-- Sol Alt Yüzen Kart -->
+                <div class="feature-badge-card position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center gap-2 text-start">
+                    <span class="fs-3">💉</span>
+                    <div>
+                        <div class="fw-bold small">Aşı Takvimi</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Otomatik doz takibi</div>
+                    </div>
+                </div>
+
+                <!-- Sağ Üst Yüzen Kart -->
+                <div class="feature-badge-card position-absolute top-0 end-0 d-none d-sm-flex align-items-center gap-2 text-start">
+                    <span class="fs-3">👩‍⚕️</span>
+                    <div>
+                        <div class="fw-bold small">Uzman Kadro</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Alanında deneyimli hekimler</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. SİSTEM ÖZELLİKLERİ KARTLARI -->
+<section class="my-4">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 feature-badge-card">
+                <div class="fs-2 mb-3">📅</div>
+                <h5 class="fw-bold" style="color: #1E293B;">Akıllı Randevu Sistemi</h5>
+                <p class="text-muted small mb-0">
+                    Hekimlerin müsaitlik saatlerine ve işlem sürelerine göre çakışma olmadan kolayca randevu planlayın.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 p-4 feature-badge-card">
+                <div class="fs-2 mb-3">📋</div>
+                <h5 class="fw-bold" style="color: #1E293B;">Dijital Sağlık & Aşı Geçmişi</h5>
+                <p class="text-muted small mb-0">
+                    Evcil dostlarınızın geçmiş muayene notlarını, uygulanan aşılarını ve yaklaşan doz tarihlerini tek yerden izleyin.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 p-4 feature-badge-card">
+                <div class="fs-2 mb-3">🤖</div>
+                <h5 class="fw-bold" style="color: #1E293B;">Yapay Zekâ Klinik Asistanı</h5>
+                <p class="text-muted small mb-0">
+                    Üye girişi yaptıktan sonra sağ alt köşedeki asistan ile evcil hayvanınızın aşı takvimini doğal dille sorgulayın.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+

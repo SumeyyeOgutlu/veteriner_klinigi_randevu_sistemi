@@ -27,7 +27,6 @@ namespace Veteriner_Klinik.Controllers.Api
             _db = db;
         }
 
-        // GET: /api/hekimler/uygun?hizmetId=1&tarih=2026-12-15
         [HttpGet("uygun")]
         public async Task<IActionResult> UygunHekimler([FromQuery] int? hizmetId, [FromQuery] string? tarih)
         {
@@ -44,23 +43,23 @@ namespace Veteriner_Klinik.Controllers.Api
             if (seciliTarih < DateOnly.FromDateTime(DateTime.Today))
                 return BadRequest(new { mesaj = "Geçmiş bir tarih için uygunluk sorgulanamaz." });
 
-            // 2) Hizmet var mı ve aktif mi? -> 404 Not Found
+            // Hizmet var mı ve aktif mi? diye bakıyorum yoksa -> 404 Not Found
             if (!await _hizmetService.HizmetVarVeAktifMiAsync(hizmetId.Value))
                 return NotFound(new { mesaj = "Belirtilen hizmet bulunamadı veya şu anda aktif değil." });
 
-            // 3) Servis katmanından uygun slotları al (uygun saati olmayan hekimler zaten dönmez)
+            //Servis katmanından uygun slotları alıyorum, uygun saati olmayan hekimler zaten dönmez
             var uygunSlotlar = await _randevuService.UygunSaatleriGetirAsync(hizmetId.Value, seciliTarih);
 
             if (uygunSlotlar.Count == 0)
                 return Ok(new List<UygunHekimDto>());
 
-            // Hekimlerin uzmanlık bilgisini tek sorguda sözlüğe al
+            // Hekimlerin uzmanlık bilgisini tek sorguda sözlüğe alıyorum
             var hekimIds = uygunSlotlar.Select(s => s.VeterinerId).Distinct().ToList();
             var uzmanlikSozlugu = await _db.Veterinerler
                 .Where(v => hekimIds.Contains(v.Id))
                 .ToDictionaryAsync(v => v.Id, v => v.Uzmanlik);
 
-            // 4) Hekime göre grupla ve DTO'ya dönüştür -> 200 OK
+            // hekime göre grupla ve DTO'ya dönüştür -> 200 OK
             var sonuc = uygunSlotlar
                 .GroupBy(s => new { s.VeterinerId, s.VeterinerAdSoyad })
                 .Select(g => new UygunHekimDto

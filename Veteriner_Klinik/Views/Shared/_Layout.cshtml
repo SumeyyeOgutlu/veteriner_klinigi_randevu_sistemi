@@ -1,81 +1,79 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner_Klinik</title>
+    <title>@ViewData["Title"] - Veteriner Kliniği</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Veteriner_Klinik.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Veteriner_Klinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="container">
+        <nav class="navbar navbar-expand-lg floating-navbar">
+            <div class="container-fluid px-1">
+                <a class="navbar-brand navbar-brand-custom" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span style="font-size: 1.5rem;">🐾</span>
+                    <span>PET<span style="color: #1E293B;">KLİNİK</span></span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü Aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
 
                         @if (User.IsInRole("Admin"))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Klinik" asp-action="Duzenle">Klinik</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="AdminRandevu" asp-action="Index">Randevular</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="AdminRapor" asp-action="Index">Raporlar</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Klinik" asp-action="Duzenle">Klinik</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminRandevu" asp-action="Index">Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AdminRapor" asp-action="Index">Raporlar</a></li>
                         }
+
                         @if (User.IsInRole("Uye"))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevularım</a></li><!--buarya ekledim-->
-                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="AsiKaydi" asp-action="Index">Aşı Kayıtları</a></li>
-                            </li>  
+                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="AsiKaydi" asp-action="Index">Aşı Kayıtları</a></li>
                         }
+
                         @if (User.IsInRole("Veteriner"))
                         {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="VeterinerPanel" asp-action="Index">Randevularım</a></li>
-                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="VeterinerAsi" asp-action="Index">Aşı Kayıtları</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="VeterinerPanel" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="VeterinerAsi" asp-action="Index">Aşı Kayıtları</a></li>
                         }
                     </ul>
 
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-3">@User.Identity.Name</span>
+                                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                                    <i class="bi bi-person-circle me-1 text-danger"></i>@User.Identity.Name
+                                </span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Hesap" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Çıkış</button>
+                                    <button type="submit" class="btn btn-navy-outline btn-sm">Çıkış</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
+                                <a class="nav-link" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Register">Kayıt Ol</a>
+                                <a class="btn btn-coral btn-sm px-4" asp-controller="Hesap" asp-action="Register">Kayıt Ol</a>
                             </li>
                         }
                     </ul>
@@ -83,17 +81,20 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-5">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner_Klinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="footer-custom">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>&copy; 2026 - <strong>Veteriner Kliniği</strong> Randevu ve Hasta Takip Sistemi</span>
+            <a class="text-decoration-none text-muted" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik Politikası</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
@@ -103,22 +104,21 @@
     {
         <!-- Sağ Alt Köşe Klinik Asistanı Butonu -->
         <button id="asistan-toggle-btn" type="button" onclick="toggleAsistan()"
-                style="position: fixed; bottom: 24px; right: 24px; z-index: 1050; border-radius: 50px; padding: 12px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);"
-                class="btn btn-primary fw-semibold">
+                style="position: fixed; bottom: 24px; right: 24px; z-index: 1050; border-radius: 50px; padding: 12px 22px; background-color: #1E293B; color: #fff; border: none; box-shadow: 0 8px 20px rgba(30,41,59,0.25);"
+                class="fw-semibold">
             🐾 Klinik Asistanı
         </button>
 
         <!-- Açılır Sohbet Penceresi -->
         <div id="asistan-pencere" class="card shadow-lg"
-             style="display: none; position: fixed; bottom: 84px; right: 24px; width: 360px; max-width: 90vw; z-index: 1050; border-radius: 16px; overflow: hidden;">
-        
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+             style="display: none; position: fixed; bottom: 84px; right: 24px; width: 360px; max-width: 90vw; z-index: 1050; border-radius: 20px; overflow: hidden;">
+            <div class="card-header text-white d-flex justify-content-between align-items-center py-3" style="background-color: #1E293B;">
                 <span class="fw-bold">🐾 Veteriner Klinik Asistanı</span>
                 <button type="button" class="btn-close btn-close-white" onclick="toggleAsistan()" aria-label="Kapat"></button>
             </div>
 
             <div id="asistan-mesajlar" class="card-body"
-                 style="height: 320px; overflow-y: auto; background-color: #f8f9fa; font-size: 0.92rem;">
+                 style="height: 320px; overflow-y: auto; background-color: #F8FAFC; font-size: 0.92rem;">
                 <div class="p-2 mb-2 rounded bg-white border">
                     Merhaba! Evcil hayvanınızın aşı takvimi veya klinik hizmetlerimiz hakkında bana soru sorabilirsiniz.
                 </div>
@@ -129,7 +129,7 @@
                     <input type="text" id="asistan-input" class="form-control"
                            placeholder="Örn: Pamuk'un aşısı ne zaman?"
                            onkeypress="if(event.key === 'Enter') mesajGonder()" />
-                    <button class="btn btn-primary" type="button" id="asistan-gonder-btn" onclick="mesajGonder()">
+                    <button class="btn text-white" style="background-color: #E86A6B;" type="button" id="asistan-gonder-btn" onclick="mesajGonder()">
                         Gönder
                     </button>
                 </div>
@@ -153,11 +153,11 @@
             if (!soru) return;
 
             mesajlarDiv.innerHTML += `
-                    <div class="d-flex justify-content-end mb-2">
-                        <div class="p-2 rounded bg-primary text-white" style="max-width: 80%;">
-                            ${soru}
-                        </div>
-                    </div>`;
+                        <div class="d-flex justify-content-end mb-2">
+                            <div class="p-2 rounded text-white" style="max-width: 80%; background-color: #E86A6B;">
+                                ${soru}
+                            </div>
+                        </div>`;
 
             input.value = "";
             input.disabled = true;
@@ -165,9 +165,9 @@
 
             const yukleniyorId = "yukleniyor-" + Date.now();
             mesajlarDiv.innerHTML += `
-                    <div id="${yukleniyorId}" class="p-2 mb-2 rounded bg-white border text-muted fst-italic" style="max-width: 80%;">
-                        Yanıt hazırlanıyor...
-                    </div>`;
+                        <div id="${yukleniyorId}" class="p-2 mb-2 rounded bg-white border text-muted fst-italic" style="max-width: 80%;">
+                            Yanıt hazırlanıyor...
+                        </div>`;
             mesajlarDiv.scrollTop = mesajlarDiv.scrollHeight;
 
             try {
@@ -182,15 +182,15 @@
 
                 const yanitMetni = data.yanit || "Bir hata oluştu.";
                 mesajlarDiv.innerHTML += `
-                        <div class="p-2 mb-2 rounded bg-white border" style="max-width: 85%; white-space: pre-line;">
-                            ${yanitMetni}
-                        </div>`;
+                            <div class="p-2 mb-2 rounded bg-white border" style="max-width: 85%; white-space: pre-line;">
+                                ${yanitMetni}
+                            </div>`;
             } catch (err) {
                 document.getElementById(yukleniyorId)?.remove();
                 mesajlarDiv.innerHTML += `
-                        <div class="p-2 mb-2 rounded bg-danger text-white" style="max-width: 85%;">
-                            Sunucuya bağlanırken bir hata oluştu.
-                        </div>`;
+                            <div class="p-2 mb-2 rounded bg-danger text-white" style="max-width: 85%;">
+                                Sunucuya bağlanırken bir hata oluştu.
+                            </div>`;
             } finally {
                 input.disabled = false;
                 gonderBtn.disabled = false;
@@ -199,7 +199,5 @@
             }
         }
     </script>
-
-
 </body>
 </html>
