@@ -30,7 +30,7 @@ namespace Veteriner_Klinik.Controllers.Api
         [HttpGet("uygun")]
         public async Task<IActionResult> UygunHekimler([FromQuery] int? hizmetId, [FromQuery] string? tarih)
         {
-            // 1) Parametre ve tarih doğrulaması -> 400 Bad Request
+            // Parametre ve tarih doğrulaması -> 400 Bad Request
             if (!hizmetId.HasValue || hizmetId.Value <= 0)
                 return BadRequest(new { mesaj = "Geçerli bir hizmetId parametresi zorunludur." });
 

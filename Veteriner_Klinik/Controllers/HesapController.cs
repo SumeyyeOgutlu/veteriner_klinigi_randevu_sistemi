@@ -92,8 +92,8 @@ namespace Veteriner_Klinik.Controllers
             {
                 bool pasif = await _db.Veterinerler.AnyAsync(v => v.UserId == user.Id && !v.Aktif);
                 if (pasif)
-                {       //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    ModelState.AddModelError("", "Hesabınız pasif durumdadır. Giriş yapamazsınız.");//bu kısma daha sonra bak tekrardan
+                {       
+                    ModelState.AddModelError("", "Hesabınız pasif durumdadır. Giriş yapamazsınız.");
                     return View(model);
                 }
             }
@@ -117,7 +117,6 @@ namespace Veteriner_Klinik.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        //public IActionResult AccessDenied() => View();
         public IActionResult AccessDenied() => View("ErisimEngeli");//giriş yapan yetkisiz birine erişim engeli gelmeli.
     }
 }

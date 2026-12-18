@@ -17,7 +17,6 @@ namespace Veteriner_Klinik.Controllers.Api
             _raporService = raporService;
         }
 
-        // GET: /api/raporlar/hizmet-ozet?baslangic=2026-12-01&bitis=2026-12-31
         [HttpGet("hizmet-ozet")]
         public async Task<IActionResult> HizmetOzet([FromQuery] string? baslangic, [FromQuery] string? bitis)
         {

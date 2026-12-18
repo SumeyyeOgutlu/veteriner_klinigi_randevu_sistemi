@@ -18,7 +18,6 @@ namespace Veteriner_Klinik.Controllers.Api
             _asiService = asiService;
         }
 
-        // GET: /api/hayvanlar/5/asilar
         [HttpGet("{id:int}/asilar")]
         public async Task<IActionResult> Asilar(int id)
         {

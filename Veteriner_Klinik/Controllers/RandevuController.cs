@@ -342,7 +342,6 @@ namespace Veteriner_Klinik.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ---------- YENİ EKLENDİ: UPDATE (Yeniden Planlama - GET) ----------
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -354,13 +353,8 @@ namespace Veteriner_Klinik.Controllers
 
             if (randevu == null) return NotFound();
 
-            /*if (randevu.Durum != RandevuDurumu.Bekliyor || randevu.BaslangicZamani <= DateTime.Now)
-            {
-                TempData["Hata"] = "Yalnızca onay bekleyen ve saati gelmemiş randevular yeniden planlanabilir.";
-                return RedirectToAction(nameof(Index));
-            }*/
 
-            // GÜNCELLENDİ: Bekliyor veya Onaylandi durumundaki saati gelmemiş randevular düzenlenebilir
+            // Bekliyor veya Onaylandi durumundaki saati gelmemiş randevular düzenlenebilir
             if ((randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi) || randevu.BaslangicZamani <= DateTime.Now)
             {
                 TempData["Hata"] = "Yalnızca onay bekleyen veya onaylanmış ve saati gelmemiş randevular yeniden planlanabilir.";
@@ -382,7 +376,6 @@ namespace Veteriner_Klinik.Controllers
             return View(vm);
         }
 
-        // ---------- YENİ EKLENDİ: UPDATE (Yeniden Planlama - POST) ----------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, RandevuDuzenleVM model)

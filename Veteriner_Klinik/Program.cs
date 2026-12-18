@@ -38,7 +38,7 @@ builder.Services.AddAuthentication()//mcp için bunu ekledim.
 // Randevu iş kuralları tek serviste: MVC, API ve MCP aynı servisi kullanacak
 builder.Services.AddScoped<IRandevuService, RandevuService>();//buraya ekledim.
 
-builder.Services.AddScoped<IAsiService, AsiService>();//geminin dediğini buraya ekledim.
+builder.Services.AddScoped<IAsiService, AsiService>();
 
 builder.Services.AddScoped<IHizmetService, HizmetService>();//bunlar 6a için eklediklerim.
 builder.Services.AddScoped<IRaporService, RaporService>();
@@ -52,32 +52,6 @@ builder.Services//mcp için ekledim
 // Giriş ve yetkisiz erişim sayfaları (2. günde AccountController'da yazacağız)
 builder.Services.ConfigureApplicationCookie(o =>
 {
-    /*o.LoginPath = "/Hesap/Login";
-    o.AccessDeniedPath = "/Hesap/AccessDenied";
-
-    // /api ile başlayan isteklerde login/hata sayfasına yönlendirme yerine 401 ve 403 döndür
-    o.Events.OnRedirectToLogin = ctx =>
-    {
-        if (ctx.Request.Path.StartsWithSegments("/api"))
-        {
-            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return Task.CompletedTask;
-        }
-        ctx.Response.Redirect(ctx.RedirectUri);
-        return Task.CompletedTask;
-    };
-
-    o.Events.OnRedirectToAccessDenied = ctx =>
-    {
-        if (ctx.Request.Path.StartsWithSegments("/api"))
-        {
-            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
-        }
-        ctx.Response.Redirect(ctx.RedirectUri);
-        return Task.CompletedTask;
-    };*/
-
     o.LoginPath = "/Hesap/Login";//mcp için ekledim
     o.AccessDeniedPath = "/Hesap/AccessDenied";
 

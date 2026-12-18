@@ -6,6 +6,6 @@ namespace Veteriner_Klinik.Services
     {
         // Verilen ID'ye sahip aktif bir hizmet var mı kontrol eder
         Task<bool> HizmetVarVeAktifMiAsync(int hizmetId);
-        Task<List<Hizmet>> AktifHizmetleriGetirAsync();//mpc için bu ekledim.yeni
+        Task<List<Hizmet>> AktifHizmetleriGetirAsync();//mpc için bu ekledim.
     }
 }

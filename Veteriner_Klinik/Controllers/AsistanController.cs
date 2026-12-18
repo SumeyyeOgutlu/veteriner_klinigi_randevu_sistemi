@@ -93,7 +93,7 @@ namespace Veteriner_Klinik.Controllers
                 }
             };
 
-            // 1. İstek: Gemini soruyu analiz eder ve gerekirse araç çağırmak ister
+            // 1. istek: Gemini soruyu analiz eder ve gerekirse araç çağırmak ister
             var ilkIstek = new { contents, tools };
             var response1 = await client.PostAsync(url, new StringContent(JsonSerializer.Serialize(ilkIstek), Encoding.UTF8, "application/json"));
             var json1 = await response1.Content.ReadAsStringAsync();
@@ -108,13 +108,13 @@ namespace Veteriner_Klinik.Controllers
             var candidate = doc1.RootElement.GetProperty("candidates")[0].GetProperty("content");
             var parts = candidate.GetProperty("parts");
 
-            // Gemini doğrudan metin döndüyse (araç çağırmaya gerek duymadıysa)
+            // Gemini doğrudan metin döndüyse yani araç çağırmaya gerek duymadıysa aşağıdaki kod
             if (parts[0].TryGetProperty("text", out var directText))
             {
                 return Ok(new { yanit = directText.GetString() });
             }
 
-            // 2. Gemini bir araç (functionCall) çağırmak istediyse ilgili servisi çalıştır
+            // 2. Gemini bir araç çağırmak istediyse ilgili servisi çalıştır
             if (parts[0].TryGetProperty("functionCall", out var funcCall))
             {
                 var funcName = funcCall.GetProperty("name").GetString();
@@ -167,7 +167,7 @@ namespace Veteriner_Klinik.Controllers
                     }
                 });
 
-                // 3. İstek: Gemini veritabanı sonucunu okuyup doğal Türkçe cümle kurar
+                // 3. istek: Gemini veritabanı sonucunu okuyup doğal Türkçe cümle kurar
                 var ikinciIstek = new { contents, tools };
                 var response2 = await client.PostAsync(url, new StringContent(JsonSerializer.Serialize(ikinciIstek), Encoding.UTF8, "application/json"));
                 var json2 = await response2.Content.ReadAsStringAsync();

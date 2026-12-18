@@ -28,7 +28,7 @@ namespace Veteriner_Klinik.Controllers
 
         private string KullaniciId => _userManager.GetUserId(User)!;
 
-        // READ: tüm randevular; duruma, hekime ve tarih aralığına göre filtrelenir
+        // read kısmı: tüm randevular; duruma, hekime ve tarih aralığına göre filtrelenir
         public async Task<IActionResult> Index(RandevuDurumu? durum, int? veterinerId, DateOnly? baslangic, DateOnly? bitis)
         {
             var sorgu = _db.Randevular
@@ -37,7 +37,7 @@ namespace Veteriner_Klinik.Controllers
                 .Include(r => r.Veteriner)
                 .AsQueryable();
 
-            // "Onay bekleyen" sayısı filtrelerden bağımsız hesaplanır
+            //Onay bekleyen sayısı filtrelerden bağımsız hesaplanır
             ViewBag.BekleyenSayisi = await sorgu.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor);
 
             if (durum.HasValue)
@@ -66,7 +66,7 @@ namespace Veteriner_Klinik.Controllers
 
             var liste = await sorgu.Take(EnFazlaKayit).ToListAsync();
 
-            // Hekim filtresi için liste (sıralamada gerçek sütunlar kullanılır, hesaplanan AdSoyad değil)
+            // Hekim filtresi için liste. sıralarken gerçek sütunlar kullanılır, hesaplanan AdSoyad değil
             var hekimler = await _db.Veterinerler
                 .OrderBy(v => v.Ad).ThenBy(v => v.Soyad)
                 .Select(v => new { v.Id, AdSoyad = v.Ad + " " + v.Soyad })
@@ -101,7 +101,7 @@ namespace Veteriner_Klinik.Controllers
         public async Task<IActionResult> Reddet(int id, string? donus) =>
             SonucaGoreDon(await _randevuService.ReddetAsync(id, KullaniciId, adminMi: true), donus);
 
-        // DELETE: yalnızca reddedilmiş veya iptal edilmiş randevu (kural serviste)
+        // delete kısmı: yalnızca reddedilmiş veya iptal edilmiş randevu 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Sil(int id, string? donus) =>
